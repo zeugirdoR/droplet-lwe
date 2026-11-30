@@ -1,0 +1,83 @@
+{
+  "elapsed_sec": 15.21,
+  "repo_top_dirs": [
+    "grh-compact",
+    "grh"
+  ],
+  "n_modules": 794,
+  "n_directed_edges": 1398,
+  "n_subsystems": 40,
+  "top_subsystems": {
+    "Lib.General": 82,
+    "Lib.Weil": 67,
+    "Lib.Adelic": 56,
+    "Lib.ClassField": 55,
+    "Lib.Shimura": 52,
+    "Lib.DiscreteSeries": 50,
+    "Lib.Cohomology": 45,
+    "Lib.PadicHodge": 37,
+    "Lib.GaloisRep": 32,
+    "New.Selmer": 32
+  },
+  "curvature_stats": {
+    "mean_kappa": -0.3461,
+    "min_kappa": -0.7424,
+    "max_kappa": 0.25,
+    "pct_negative_edges": 93.3
+  },
+  "bridge_detection_top_decile": {
+    "overall_bridge_rate_pct": 45.1,
+    "most_negative_ricci_bridge_pct": 60.4,
+    "most_positive_ricci_bridge_pct": 23.7,
+    "top_degree_prod_bridge_pct": 65.5,
+    "top_pagerank_prod_bridge_pct": 48.2,
+    "enrichment_vs_baseline": 1.34,
+    "enrichment_vs_degree": 0.92
+  },
+  "top_negative_curvature_bridges": [
+    {
+      "edge": "Lib.Shimura.IntegralModel.NeatLevel <-> New.Filling.NearTerms",
+      "subsystems": "Lib.Shimura -> New.Filling",
+      "kappa_OR": -0.7424
+    },
+    {
+      "edge": "Lib.General.LinearAlgebra.CommonEigenvectors <-> Lib.Weil.Unramified.SphericalHecke",
+      "subsystems": "Lib.General -> Lib.Weil",
+      "kappa_OR": -0.7143
+    },
+    {
+      "edge": "Lib.Adelic.Hecke.ClassSumBounds <-> New.Rows.LineCoordinates",
+      "subsystems": "Lib.Adelic -> New.Rows",
+      "kappa_OR": -0.7143
+    },
+    {
+      "edge": "Lib.Shimura.IntegralModel.NeatLevel <-> Lib.Shimura.Uniformisation.RiemannFormAdelic",
+      "subsystems": "Lib.Shimura -> Lib.Shimura",
+      "kappa_OR": -0.7091
+    },
+    {
+      "edge": "Lib.General.LinearAlgebra.Base <-> Lib.General.LinearAlgebra.PartialDerivComm",
+      "subsystems": "Lib.General -> Lib.General",
+      "kappa_OR": -0.7091
+    },
+    {
+      "edge": "Lib.Adelic.CuspForms.LevelForms <-> Lib.ClassField.HeckeCharacter.LevelModulus",
+      "subsystems": "Lib.Adelic -> Lib.ClassField",
+      "kappa_OR": -0.7083
+    }
+  ],
+  "tokenization_benchmark": {
+    "BPE_200": {
+      "tokens_per_char": 0.6678,
+      "vocab_entropy_bits": 6.632,
+      "heldout_bits_per_char": 4.4288,
+      "whole_identifier_pct": 28.21
+    },
+    "CIC_200": {
+      "tokens_per_char": 0.6731,
+      "vocab_entropy_bits": 6.4867,
+      "heldout_bits_per_char": 4.3663,
+      "whole_identifier_pct": 28.84
+    }
+  }
+}

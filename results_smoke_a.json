@@ -1,0 +1,120 @@
+{
+  "elapsed_sec": 6.67,
+  "cells": {
+    "8": {
+      "wrap_pct": 13.6,
+      "OLS": {
+        "exact_pct": 100.0,
+        "mean_f1": 1.0
+      },
+      "NoMod_Tukey_4.685": {
+        "exact_pct": 100.0,
+        "mean_f1": 1.0
+      },
+      "NoMod_Tukey_Grid": {
+        "exact_pct": 100.0,
+        "mean_f1": 1.0
+      },
+      "Hetero_Droplet": {
+        "exact_pct": 100.0,
+        "mean_f1": 1.0
+      },
+      "Mod_Droplet": {
+        "exact_pct": 100.0,
+        "mean_f1": 1.0
+      }
+    },
+    "12": {
+      "wrap_pct": 20.8,
+      "OLS": {
+        "exact_pct": 8.3,
+        "mean_f1": 0.083
+      },
+      "NoMod_Tukey_4.685": {
+        "exact_pct": 33.3,
+        "mean_f1": 0.333
+      },
+      "NoMod_Tukey_Grid": {
+        "exact_pct": 66.7,
+        "mean_f1": 0.667
+      },
+      "Hetero_Droplet": {
+        "exact_pct": 100.0,
+        "mean_f1": 1.0
+      },
+      "Mod_Droplet": {
+        "exact_pct": 100.0,
+        "mean_f1": 1.0
+      }
+    },
+    "16": {
+      "wrap_pct": 27.0,
+      "OLS": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "NoMod_Tukey_4.685": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "NoMod_Tukey_Grid": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "Hetero_Droplet": {
+        "exact_pct": 75.0,
+        "mean_f1": 0.759
+      },
+      "Mod_Droplet": {
+        "exact_pct": 95.8,
+        "mean_f1": 0.958
+      }
+    },
+    "20": {
+      "wrap_pct": 32.2,
+      "OLS": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "NoMod_Tukey_4.685": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "NoMod_Tukey_Grid": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "Hetero_Droplet": {
+        "exact_pct": 4.2,
+        "mean_f1": 0.05
+      },
+      "Mod_Droplet": {
+        "exact_pct": 29.2,
+        "mean_f1": 0.345
+      }
+    },
+    "24": {
+      "wrap_pct": 36.2,
+      "OLS": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "NoMod_Tukey_4.685": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "NoMod_Tukey_Grid": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.0
+      },
+      "Hetero_Droplet": {
+        "exact_pct": 0.0,
+        "mean_f1": 0.003
+      },
+      "Mod_Droplet": {
+        "exact_pct": 4.2,
+        "mean_f1": 0.045
+      }
+    }
+  }
+}

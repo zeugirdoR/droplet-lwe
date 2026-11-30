@@ -1,0 +1,26 @@
+{
+  "12": {
+    "Fisher_WLS_Unbounded": 0.0,
+    "Annealed_Tukey_Homosc": 33.3,
+    "Hetero_Droplet": 100.0,
+    "Mod_Droplet": 100.0
+  },
+  "16": {
+    "Fisher_WLS_Unbounded": 0.0,
+    "Annealed_Tukey_Homosc": 0.0,
+    "Hetero_Droplet": 75.0,
+    "Mod_Droplet": 95.8
+  },
+  "20": {
+    "Fisher_WLS_Unbounded": 0.0,
+    "Annealed_Tukey_Homosc": 0.0,
+    "Hetero_Droplet": 4.2,
+    "Mod_Droplet": 29.2
+  },
+  "24": {
+    "Fisher_WLS_Unbounded": 0.0,
+    "Annealed_Tukey_Homosc": 0.0,
+    "Hetero_Droplet": 0.0,
+    "Mod_Droplet": 4.2
+  }
+}
