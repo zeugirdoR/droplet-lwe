@@ -107,7 +107,7 @@ def main():
     # Plot empirical benchmark points!
     pts = [
         (64, math.log2(3329), "o", "#1f77b4", "Smoke A ($N=64, q=3329$): 95.8%"),
-        (128, math.log2(3329), "X", "#d62728", "Kyber-128 ($q=3329$): 0.0% (Safe!)"),
+        (128, math.log2(3329), "X", "#d62728", "Kyber-128 ($q=3329$): 0.0% (Safe)"),
         (256, math.log2(3329), "P", "#8c564b", "NIST ML-KEM-512 ($N=256, q=3329$)"),
         (128, math.log2(262147), "s", "#2ca02c", "HE-128 ($q=262{,}147$): 100.0%"),
         (256, math.log2((1 << 30) + 3), "D", "#1f77b4", "SALSA-256 ($q=2^{30}+3$): 83.3%"),

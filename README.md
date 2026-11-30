@@ -34,7 +34,7 @@ Capturing the true geometry unlocks **four mechanisms** absent in `NoMod`:
 1. **Exact Known Heteroscedastic Fisher Metric ($g_{ii} = \|u_i\|_2^{-2} \sigma_e^{-2}$):**  
    The attacker *knows* the exact integer vector $u_i$ for every reduced row, hence its exact noise variance $\sigma_i^2 = \|u_i\|_2^2 \sigma_e^2$. `NoMod` pools rows across reduction scales into a single global MAD scale $\hat{s}$, overweighting noisy rows and prematurely clipping clean short rows.
 2. **Curved Hellinger Separation ($I_{1/2} \in [0, 4)$):**  
-   $$I_{1/2}(r_i; \sigma_i) = 4\left(1 - \exp\!\left(-\frac{r_i^2}{8\sigma_i^2}\right)\right), \qquad w_{\text{Droplet}}(r_i; \sigma_i) \propto g_{ii} \exp\!\left(-\frac{r_i^2}{8\sigma_i^2}\right)\left[1 - \frac{I_{1/2}(r_i; \sigma_i)}{I_{\max}}\right]_+^2.$$
+   $$I_{1/2}(r_i; \sigma_i) = 4\left(1 - \exp\\left(-\frac{r_i^2}{8\sigma_i^2}\right)\right), \qquad w_{\text{Droplet}}(r_i; \sigma_i) \propto g_{ii} \exp\\left(-\frac{r_i^2}{8\sigma_i^2}\right)\left[1 - \frac{I_{1/2}(r_i; \sigma_i)}{I_{\max}}\right]_+^2.$$
 3. **Exact Deterministic Compact Wall for Ternary-Error LWE ($e \in \{-1, 0, +1\}^m$):**  
    When errors have bounded discrete support $\|e\|_\infty \le 1$, Hölder duality gives a **zero-tail deterministic support wall** for every reduced equation:
    $$|u_i^\top e| \le \|u_i\|_1 \, \|e\|_\infty = \|u_i\|_1 \quad \text{with probability } 1,$$
@@ -49,7 +49,7 @@ Capturing the true geometry unlocks **four mechanisms** absent in `NoMod`:
 In the $2N$-dimensional dual embedding lattice $B_\omega = \begin{pmatrix} \omega I_N & A \\ 0 & q I_N \end{pmatrix}$, any balanced BKZ-$\beta$ vector satisfies an **$\omega$-invariant uncertainty product**:
 $$\|u_i\|_2 \cdot \|\tilde{a}_i\|_2 \approx c_{\text{BKZ}}(N)^2 \, q, \qquad c_{\text{BKZ}}(N) \approx \frac{1}{\sqrt{2}} \delta_0^{2N} \sqrt{\frac{N}{\pi e}}.$$
 Simultaneously avoiding **toroidal phase washout** ($\sigma_e \|u_i\|_2 < \kappa q$) and **multi-sheet wrap explosion** ($\|\tilde{a}_i\|_2 \sqrt{h/N} \lesssim M q$) imposes a sharp critical modulus floor:
-$$\log_2 q > \log_2 q_{\text{crit}}(N, \delta_0) \approx 4 N \log_2 \delta_0 + \log_2\!\left(\frac{\sigma_e \sqrt{h N}}{\pi e \kappa}\right).$$
+$$\log_2 q > \log_2 q_{\text{crit}}(N, \delta_0) \approx 4 N \log_2 \delta_0 + \log_2\\left(\frac{\sigma_e \sqrt{h N}}{\pi e \kappa}\right).$$
 
 - **Why NIST ML-KEM ($q = 3329$) Resists Fast Hybrid Attacks at $N \ge 128$:** Under BKZ-20 ($\delta_0 \approx 1.0128$), $\log_2 q_{\text{crit}}(128) \approx 13.8 > 11.7$ ($q = 3329$). Across **300 pre-registered instances** at $(N=128, q=3329)$—including exact ternary errors $e \in \{-1,0,1\}$—every estimator scored **`0.0%`** ([results_phase1a_tier_1.json](results_phase1a_tier_1.json)).
 - **Why Homomorphic Encryption & `SALSA` Benchmarks ($\log_2 q \in [16, 30]$) Are Vulnerable:** Standard HE (`BFV/BGV/CKKS`) and `SALSA` (`facebookresearch/LWE-benchmarking`) moduli sit strictly above $q_{\text{crit}}(N)$, keeping $\sigma_i / q \in [0.009, 0.094]$ crisp inside the Fisher horizon while modular wraps govern decoding failure.
@@ -71,7 +71,7 @@ Every parameter grid, seed formula, baseline, and Go/Kill falsifier was frozen *
 ### 3.2 Scaled Phase 1A-II & 1A-III Across Binary, Dense Binary & Exact Ternary-Error LWE (`flatter` + `BKZ-20`, Matched `64`- & `1,024`-Basin Funnels, 1,020 Instances)
 | Suite & Secret/Error Distribution | $(N, q)$ | Weight $h$ (Wrap %) | `NoMod` Tukey (Oracle 1-Start) | `NoMod` Tukey (`1,024`-Start) | `Mod-Droplet` (1-Start) | `Mod-Droplet` (`64`-Start) | `Mod-Droplet` (`1,024`-Start) | Gain vs. `NoMod_1024` |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| **`HE-128` Full Uniform Binary!** ($\{0,1\}^{128}, \sigma_e=2$) | $(128,\ 262{,}147)$ | $h = 64$ (`29.4%`) | 0.0% | **0.0%** | 43.8% | **100.0%** | **`100.0%`** | **`+100.0 pp`** |
+| **`HE-128` Full Uniform Binary** ($\{0,1\}^{128}, \sigma_e=2$) | $(128,\ 262{,}147)$ | $h = 64$ (`29.4%`) | 0.0% | **0.0%** | 43.8% | **100.0%** | **`100.0%`** | **`+100.0 pp`** |
 | **`HE-128` Over-Half Binary** ($\{0,1\}^{128}, \sigma_e=2$) | $(128,\ 262{,}147)$ | $h = 72$ (`32.2%`) | 0.0% | **0.0%** | 25.0% | **100.0%** | **`100.0%`** | **`+100.0 pp`** |
 | **`HE-128` Dense Ternary + Gauss** ($\{-1,0,1\}^{128}$) | $(128,\ 262{,}147)$ | $h = 56$ (`26.3%`) | 0.0% | **0.0%** | 50.0% | 75.0% | **`81.2%`** | **`+81.2 pp`** |
 | **`HE-128` Exact Ternary Secret & Error** ($s,e \in \{-1,0,1\}$) | $(128,\ 262{,}147)$ | $h = 56$ (`25.1%`) | 0.0% | **0.0%** | 75.0% | 75.0% | **`75.0%`** | **`+75.0 pp`** |
@@ -95,7 +95,7 @@ Every parameter grid, seed formula, baseline, and Go/Kill falsifier was frozen *
 - [`run_phase1a_dense1024.py`](run_phase1a_dense1024.py) — Phase 1A-III $O(B M N)$ Fisher-preconditioned $1024 \to 18$ Gauss–Newton funnel up to full uniform dense binary ($h=64$) & ternary ($h=85$) secrets.
 - [`docs/phase1a_scaleup_scorecard.md`](docs/phase1a_scaleup_scorecard.md) — Detailed Phase-1A analysis and tables.
 
-### Quickstart (Ubuntu / Pop!_OS Linux)
+### Quickstart (Ubuntu / Pop_OS Linux)
 ```bash
 # 1. Install system dependencies (fplll, build tools, PyTorch CUDA, optional flatter)
 ./setup_sys76_env.sh
