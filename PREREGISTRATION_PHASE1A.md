@@ -39,6 +39,7 @@ where:
 - **1A (`T1A_Ring128_Bin_Gauss`):** $n = 128, k = 1$, binary $s$, Gaussian $\sigma_e = 2.0$, $\omega \in \{6, 12, 24\}$ `flatter` + BKZ-20, $h \in \{12, 16, 20, 24, 28\}$ (**16 seeds/cell**).
 - **1B (`T1B_Ring128_Tern_Gauss`):** $n = 128, k = 1$, ternary $s$, Gaussian $\sigma_e = 2.0$, $\omega \in \{6, 12, 24\}$ `flatter` + BKZ-20, $h \in \{12, 16, 20, 24, 28\}$ (**16 seeds/cell**).
 - **1C (`T1C_Ring128_Tern_TernErr`):** $n = 128, k = 1$, ternary $s \in \{-1,0,1\}^{128}$, **exact ternary $e \in \{-1,0,1\}^{128}$**, $\omega \in \{3, 6, 12\}$ `flatter` + BKZ-20, $h \in \{16, 24, 32, 40, 48\}$ (**16 seeds/cell**).
+- **1D (`T1D_GenLWE128_Tern_TernErr` — Unstructured Random-$A$ Ternary LWE):** Non-ring general LWE ($N = 128, m = 256$ i.i.d. uniform rows in $\mathbb{Z}_q$, zero negacyclic structure, matching today's unstructured ternary-LWE debate), ternary $s \in \{-1,0,1\}^{128}$ + **exact ternary $e \in \{-1,0,1\}^{256}$**, $\omega \in \{2, 4, 8, 16\}$ `flatter` + BKZ-20, $h \in \{16, 24, 32, 48, 85\}$ (up to full uniform ternary density $h = 85 \approx \frac{2}{3}N$, **12 seeds/cell**).
 
 ### Tier 2: Full Kyber Degree $N = 256$ — Binary, Exact Ternary & Module-LWE ($q = 3329$)
 - **2A (`T2A_Ring256_Bin_Gauss`):** $n = 256, k = 1$ ($d = 512$), binary $s$, Gaussian $\sigma_e = 2.0$, $\omega \in \{6, 12, 24\}$ `flatter` + BKZ-20, $h \in \{10, 14, 18, 22\}$ (**12 seeds/cell**).
@@ -61,7 +62,8 @@ On every instance's shared reduced equation pool $(X, y, \|u\|_2, \|u\|_1)$, all
 4. `NoMod_Tukey_GPU64`: **Batched RTX 4070 GPU Multi-Start (`B = 64` parallel basins)** homoscedastic annealed Tukey IRLS.
 5. `Hetero_Droplet_1`: Single-start curved Hellinger $I_{1/2}$ Droplet IRLS ($I_{\max} = 3.6$, plus annealed Hölder compact wall $|r_i| \le \|u_i\|_1$ when $\text{etype}=1$).
 6. `Mod_Droplet_1`: Single-start toroidal $S^1_q$ nearest-sheet Droplet IRLS initialized from `Hetero_Droplet_1`, gated by Fisher horizon $\sigma_i < 0.18 q$ (and Hölder $\ell_1$ wall when $\text{etype}=1$).
-7. `Mod_Droplet_GPU64`: **Batched RTX 4070 GPU Multi-Start (`B = 64` parallel basins)** toroidal `Mod-Droplet` IRLS (strictly matched to `NoMod_Tukey_GPU64`).
+7. `Mod_Droplet_GPU64_L2`: **Batched RTX 4070 GPU Multi-Start (`B = 64`)** toroidal `Mod-Droplet` using $\ell_2$ Hellinger + $S^1_q$ unwrapping *without* the $\ell_1$ Hölder box wall (isolates the $\ell_1$ compact-wall contribution on ternary-error cells).
+8. `Mod_Droplet_GPU64`: **Batched RTX 4070 GPU Multi-Start (`B = 64` parallel basins)** full toroidal `Mod-Droplet` IRLS (with exact Hölder $\|u_i\|_1$ compact box wall when $\text{etype}=1$, strictly matched to `NoMod_Tukey_GPU64`).
 
 ---
 

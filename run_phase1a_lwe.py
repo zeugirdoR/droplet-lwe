@@ -155,12 +155,14 @@ def negacyclic_rotations_blockwise(u_vec, n_ring, k_mod, stride=4):
 def generate_and_preprocess_instance(args):
     """
     CPU worker: generates LWE instance & runs progressive flatter/BKZ reduction across omega scales.
+    k_mod == 0 denotes unstructured General Random-A LWE with N = n_ring and m = 2 * N (no negacyclic shifts!).
     etype=0: rounded Gaussian N(0, 2.0^2)
     etype=1: exact uniform Ternary {-1, 0, +1} (sigma_e = sqrt(2/3), ||e||_inf <= 1)
     """
     tier_name, n_ring, k_mod, q, stype, etype, h, trial, omegas, bkz_beta, rot_stride, reducers = args
-    N = n_ring * k_mod
-    m = N
+    is_general = (k_mod == 0)
+    N = n_ring if is_general else (n_ring * k_mod)
+    m = (2 * N) if is_general else N
     seed = 2000000 + 10000 * N + 2000 * k_mod + 1000 * stype + 500 * etype + 25 * h + trial
     rng = np.random.default_rng(seed)
 
@@ -175,15 +177,17 @@ def generate_and_preprocess_instance(args):
         s_true[perm[:n_pos]] = 1
         s_true[perm[n_pos:]] = -1
 
-    # Generate k_mod x k_mod negacyclic polynomial blocks
-    blocks_rows = []
-    for _ in range(k_mod):
-        row_blocks = []
+    if is_general:
+        A_orig = rng.integers(-q // 2, q // 2 + 1, size=(m, N), dtype=np.int64)
+    else:
+        blocks_rows = []
         for _ in range(k_mod):
-            a_ij = rng.integers(-q // 2, q // 2 + 1, size=n_ring, dtype=np.int64)
-            row_blocks.append(negacyclic_matrix(a_ij, q))
-        blocks_rows.append(np.hstack(row_blocks))
-    A_orig = np.vstack(blocks_rows)  # (N, N)
+            row_blocks = []
+            for _ in range(k_mod):
+                a_ij = rng.integers(-q // 2, q // 2 + 1, size=n_ring, dtype=np.int64)
+                row_blocks.append(negacyclic_matrix(a_ij, q))
+            blocks_rows.append(np.hstack(row_blocks))
+        A_orig = np.vstack(blocks_rows)  # (N, N)
 
     if etype == 0:
         sigma_e = 2.0
@@ -225,13 +229,21 @@ def generate_and_preprocess_instance(args):
                     continue
                 seen_u.add(key)
 
-                U_rot = negacyclic_rotations_blockwise(u, n_ring, k_mod, stride=rot_stride)
-                tA = center_mod_np(U_rot @ A_orig, q)
-                tb = center_mod_np(U_rot @ b_orig, q)
-                tA_list.append(tA.astype(np.float32))
-                tb_list.append(tb.astype(np.float32))
-                unorm2_list.append(np.full(len(U_rot), u_norm2, dtype=np.float32))
-                unorm1_list.append(np.full(len(U_rot), u_norm1, dtype=np.float32))
+                if is_general:
+                    tA = center_mod_np((u @ A_orig)[None, :], q)
+                    tb = center_mod_np(np.array([int(u @ b_orig)], dtype=np.int64), q)
+                    tA_list.append(tA.astype(np.float32))
+                    tb_list.append(tb.astype(np.float32))
+                    unorm2_list.append(np.array([u_norm2], dtype=np.float32))
+                    unorm1_list.append(np.array([u_norm1], dtype=np.float32))
+                else:
+                    U_rot = negacyclic_rotations_blockwise(u, n_ring, k_mod, stride=rot_stride)
+                    tA = center_mod_np(U_rot @ A_orig, q)
+                    tb = center_mod_np(U_rot @ b_orig, q)
+                    tA_list.append(tA.astype(np.float32))
+                    tb_list.append(tb.astype(np.float32))
+                    unorm2_list.append(np.full(len(U_rot), u_norm2, dtype=np.float32))
+                    unorm1_list.append(np.full(len(U_rot), u_norm1, dtype=np.float32))
 
     X = np.vstack(tA_list)
     y = np.concatenate(tb_list)
@@ -462,7 +474,7 @@ def evaluate_instance_gpu(inst, device, B_multistart=64):
     pos_fg = fg_mod[fg_mod > 0]
     fg_mod_norm = fg_mod / (torch.median(pos_fg) if len(pos_fg) > 0 else 1.0)
 
-    def run_mod_droplet_batched(S_init, iters=28):
+    def run_mod_droplet_batched(S_init, iters=28, use_l1_wall=True):
         if len(pos_fg) == 0:
             return S_init
         S = S_init.clone()
@@ -482,7 +494,7 @@ def evaluate_instance_gpu(inst, device, B_multistart=64):
             exponent = -(R_mod * R_mod) / (8.0 * sig_eff * sig_eff)
             I_half = 4.0 * (1.0 - torch.exp(exponent))
             droplet_env = torch.clamp(1.0 - I_half / 3.6, min=0.0) ** 2
-            if etype == 1:
+            if etype == 1 and use_l1_wall:
                 l1_wall = l1_row * torch.clamp(anneal, min=1.05) + 0.5
                 box_env = torch.clamp(1.0 - (abs_R / l1_wall) ** 2, min=0.0)
                 droplet_env = droplet_env * box_env
@@ -496,14 +508,15 @@ def evaluate_instance_gpu(inst, device, B_multistart=64):
             S = torch.where(valid_rows.unsqueeze(1), S_damped, S)
         return S
 
-    S_md1 = run_mod_droplet_batched(S_hd1, iters=28)
+    S_md1 = run_mod_droplet_batched(S_hd1, iters=28, use_l1_wall=True)
 
     S_init_drop64 = build_multistart_seeds(
         X, y, S_hd1[0], B_multistart, prior_mean, clip_lo, clip_hi, seed + 29, weights_for_ransac=fisher_g_norm
     )
     S_polished64 = run_hetero_droplet_batched(S_init_drop64, iters=8)
     S_polished_plus = torch.cat([S_hd1, S_polished64[:-1]], dim=0)
-    S_md_gpu64 = run_mod_droplet_batched(S_polished_plus, iters=28)
+    S_md_gpu64_l2 = run_mod_droplet_batched(S_polished_plus, iters=28, use_l1_wall=False)
+    S_md_gpu64 = run_mod_droplet_batched(S_polished_plus, iters=28, use_l1_wall=True) if etype == 1 else S_md_gpu64_l2
 
     return {
         "tier": tier_name,
@@ -522,6 +535,7 @@ def evaluate_instance_gpu(inst, device, B_multistart=64):
             "NoMod_Tukey_GPU64": score_batch(S_tukey_gpu64),
             "Hetero_Droplet_1": score_batch(S_hd1),
             "Mod_Droplet_1": score_batch(S_md1),
+            "Mod_Droplet_GPU64_L2": score_batch(S_md_gpu64_l2),
             "Mod_Droplet_GPU64": score_batch(S_md_gpu64),
         },
     }
@@ -538,6 +552,9 @@ def build_tier_tasks(tier_choice, reducers):
         for h in (16, 24, 32, 40, 48):
             for tr in range(16):
                 tasks.append(("T1C_Ring128_Tern_TernErr", 128, 1, q, 1, 1, h, tr, (3, 6, 12), 20, 4, reducers))
+        for h in (16, 24, 32, 48, 85):
+            for tr in range(12):
+                tasks.append(("T1D_GenLWE128_Tern_TernErr", 128, 0, q, 1, 1, h, tr, (2, 4, 8, 16), 20, 1, reducers))
     if tier_choice in ("2", "all"):
         for h in (10, 14, 18, 22):
             for tr in range(12):
@@ -603,6 +620,7 @@ def main():
         "NoMod_Tukey_GPU64",
         "Hetero_Droplet_1",
         "Mod_Droplet_1",
+        "Mod_Droplet_GPU64_L2",
         "Mod_Droplet_GPU64",
     ]
 
@@ -619,9 +637,9 @@ def main():
             print(f"\n=== {tier_name} ===")
             print(
                 f"{'h':>4} | {'Wrap%':>6} | {'OLS':>6} | {'FishWLS':>7} | {'Tukey1*':>8} | "
-                f"{'TukeyG64':>8} | {'HetDrop1':>8} | {'ModDrop1':>8} | {'ModDropG64':>10}"
+                f"{'TukeyG64':>8} | {'HetDrop1':>8} | {'ModDrop1':>8} | {'ModG64_L2':>9} | {'ModDropG64':>10}"
             )
-            print("-" * 88)
+            print("-" * 100)
         rows = grouped[(tier_name, h)]
         wf = float(np.mean([x["wrap_frac"] for x in rows]) * 100.0)
         cell = {"wrap_pct": round(wf, 1), "n_trials": len(rows)}
@@ -634,7 +652,7 @@ def main():
         summary_out["tiers"][tier_name][str(h)] = cell
         print(
             f"{h:>4} | {wf:>5.1f}% | {vals[0]:>5.1f}% | {vals[1]:>6.1f}% | {vals[2]:>7.1f}% | "
-            f"{vals[3]:>7.1f}% | {vals[4]:>7.1f}% | {vals[5]:>7.1f}% | {vals[6]:>9.1f}%"
+            f"{vals[3]:>7.1f}% | {vals[4]:>7.1f}% | {vals[5]:>7.1f}% | {vals[6]:>8.1f}% | {vals[7]:>9.1f}%"
         )
 
     out_file = os.path.join(BASE_DIR, f"results_phase1a_tier_{args.tier}.json")
