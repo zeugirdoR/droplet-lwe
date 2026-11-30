@@ -26,6 +26,7 @@ import torch
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_FLATTER = os.path.join(BASE_DIR, "bin", "flatter")
+LOCAL_STRAT = os.path.join(BASE_DIR, ".local_flatter", "share", "default.json")
 LOCAL_LLL = os.path.join(BASE_DIR, "smoke_a_lll")
 
 
@@ -55,13 +56,16 @@ def parse_fplll_matrix(text, d_cols):
     return np.array(rows, dtype=np.int64)
 
 
-def run_progressive_reduction(B_init, reducers, bkz_beta=20, bkz_max_loops=6, timeout_s=45):
+def run_progressive_reduction(B_init, reducers, bkz_beta=20, bkz_max_loops=None, timeout_s=60):
     """
     NoMod-style progressive lattice reduction with intermediate basis saving:
     Stage 1: flatter (fast approximate LLL/BKZ) OR native C++/Rust LLL.
-    Stage 2: fplll progressive BKZ-beta (saving both Stage 1 and Stage 2 reduced bases!).
+    Stage 2: fplll progressive BKZ-beta with 80-bit longdouble GSO (avoids double Babai underflow at d>=256!).
+    Note: fplll returns code 8 (RED_BKZ_LOOPS_LIMIT) or 9 (RED_BKZ_TIME_LIMIT) with valid reduced basis on stdout!
     """
     d = B_init.shape[1]
+    if bkz_max_loops is None:
+        bkz_max_loops = 3 if d <= 400 else 2
     saved_bases = []
 
     curr_B = B_init
@@ -88,19 +92,23 @@ def run_progressive_reduction(B_init, reducers, bkz_beta=20, bkz_max_loops=6, ti
             reducers["fplll"],
             "-a", "bkz",
             "-b", str(bkz_beta),
+            "-f", "longdouble",
+            "-bkzautoabort",
             "-bkzmaxloops", str(bkz_max_loops),
         ]
+        if os.path.isfile(LOCAL_STRAT):
+            cmd.extend(["-s", LOCAL_STRAT])
         try:
             proc = subprocess.run(
                 cmd,
                 input=format_fplll_matrix(curr_B),
                 text=True,
                 capture_output=True,
-                check=True,
                 timeout=timeout_s,
             )
-            bkz_B = parse_fplll_matrix(proc.stdout, d)
-            saved_bases.append(bkz_B)
+            if proc.returncode in (0, 8, 9) and "[" in proc.stdout:
+                bkz_B = parse_fplll_matrix(proc.stdout, d)
+                saved_bases.append(bkz_B)
         except subprocess.TimeoutExpired:
             pass
 
@@ -573,44 +581,56 @@ def build_tier_tasks(tier_choice, reducers):
     return tasks
 
 
+def worker_preprocess_and_solve_cpu(args_plus_b):
+    task_args, B_multistart = args_plus_b
+    torch.set_num_threads(1)
+    inst = generate_and_preprocess_instance(task_args)
+    return evaluate_instance_gpu(inst, torch.device("cpu"), B_multistart=B_multistart)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Phase-1A Scaled Droplet-LWE Campaign")
     parser.add_argument("--tier", choices=["1", "2", "3", "all"], default="1")
-    parser.add_argument("--workers", type=int, default=min(20, os.cpu_count() or 8))
+    parser.add_argument("--workers", type=int, default=min(22, os.cpu_count() or 8))
     parser.add_argument("--multistart", type=int, default=64)
     parser.add_argument("--check-env", action="store_true")
     args = parser.parse_args()
 
     reducers = detect_reducers()
     cuda_ok = torch.cuda.is_available()
-    dev_name = torch.cuda.get_device_name(0) if cuda_ok else "CPU (CUDA unavailable)"
-    print(f"[Phase-1A Env] Device: {dev_name} | Reducers: {reducers}")
+    dev_name = torch.cuda.get_device_name(0) if cuda_ok else "24-Core i9-14900HX Batched AVX2 (pending reboot for nvidia_uvm 595.104)"
+    print(f"[Phase-1A Env] Solver Device: {dev_name} | Reducers: {reducers}")
     if args.check_env:
         return
 
-    if not cuda_ok:
-        raise RuntimeError(
-            "CUDA GPU is not yet accessible (nvidia_uvm unloaded). Run ./setup_sys76_env.sh first!"
-        )
     if reducers["fplll"] is None and reducers["flatter"] is None:
         raise RuntimeError(
             "Neither fplll nor flatter is installed yet. Run ./setup_sys76_env.sh first!"
         )
 
-    device = torch.device("cuda:0")
     tasks = build_tier_tasks(args.tier, reducers)
-    print(f"Launching {len(tasks)} pre-registered instances (CPU workers={args.workers}, GPU B={args.multistart})...")
+    print(f"Launching {len(tasks)} pre-registered instances (workers={args.workers}, B={args.multistart})...", flush=True)
 
     t0 = time.time()
     all_records = []
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(generate_and_preprocess_instance, t) for t in tasks]
-        for idx, fut in enumerate(as_completed(futures), 1):
-            inst = fut.result()
-            rec = evaluate_instance_gpu(inst, device, B_multistart=args.multistart)
-            all_records.append(rec)
-            if idx % 16 == 0 or idx == len(tasks):
-                print(f"  Completed {idx}/{len(tasks)} instances ({time.time() - t0:.1f}s)")
+    if cuda_ok:
+        device = torch.device("cuda:0")
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            futures = [pool.submit(generate_and_preprocess_instance, t) for t in tasks]
+            for idx, fut in enumerate(as_completed(futures), 1):
+                inst = fut.result()
+                rec = evaluate_instance_gpu(inst, device, B_multistart=args.multistart)
+                all_records.append(rec)
+                if idx % 20 == 0 or idx == len(tasks):
+                    print(f"  Completed {idx}/{len(tasks)} instances ({time.time() - t0:.1f}s)", flush=True)
+    else:
+        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+            futures = [pool.submit(worker_preprocess_and_solve_cpu, (t, args.multistart)) for t in tasks]
+            for idx, fut in enumerate(as_completed(futures), 1):
+                rec = fut.result()
+                all_records.append(rec)
+                if idx % 20 == 0 or idx == len(tasks):
+                    print(f"  Completed {idx}/{len(tasks)} instances ({time.time() - t0:.1f}s)", flush=True)
 
     elapsed = time.time() - t0
     methods = [
