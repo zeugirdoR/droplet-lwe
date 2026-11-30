@@ -1,0 +1,739 @@
+{
+  "elapsed_sec": 1098.29,
+  "device": "24-Core i9-14900HX Batched AVX2 (pending reboot for nvidia_uvm 595.104)",
+  "reducers": {
+    "flatter": "/home/crod569/antigravity/smoke_tests/bin/flatter",
+    "fplll": "/usr/bin/fplll",
+    "smoke_lll": "/home/crod569/antigravity/smoke_tests/smoke_a_lll"
+  },
+  "tiers": {
+    "T1A_Ring128_Bin_Gauss": {
+      "12": {
+        "wrap_pct": 58.3,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.047
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.06
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.078
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.068
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.068
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.046
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.098
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.098
+        }
+      },
+      "16": {
+        "wrap_pct": 63.9,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.059
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.062
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.105
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.105
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.039
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.043
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.082
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.082
+        }
+      },
+      "20": {
+        "wrap_pct": 67.4,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.059
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.084
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.119
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.125
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.103
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.097
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.134
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.134
+        }
+      },
+      "24": {
+        "wrap_pct": 70.4,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.073
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.103
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.076
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.115
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.094
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.102
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.164
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.164
+        }
+      },
+      "28": {
+        "wrap_pct": 71.0,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.103
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.12
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.17
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.17
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.1
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.076
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.174
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.174
+        }
+      }
+    },
+    "T1B_Ring128_Tern_Gauss": {
+      "12": {
+        "wrap_pct": 58.2,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.036
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.044
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.031
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.045
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.044
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.044
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.039
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.039
+        }
+      },
+      "16": {
+        "wrap_pct": 61.8,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.035
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.036
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.049
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.042
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.039
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.039
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.072
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.072
+        }
+      },
+      "20": {
+        "wrap_pct": 65.5,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.044
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.087
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.059
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.074
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.087
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.087
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.072
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.072
+        }
+      },
+      "24": {
+        "wrap_pct": 68.8,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.06
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.073
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.063
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.044
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.074
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.074
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.074
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.074
+        }
+      },
+      "28": {
+        "wrap_pct": 71.1,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.047
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.073
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.063
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.072
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.07
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.068
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.053
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.053
+        }
+      }
+    },
+    "T1C_Ring128_Tern_TernErr": {
+      "16": {
+        "wrap_pct": 62.9,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.008
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.038
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.039
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.047
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.031
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.036
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.058
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.042
+        }
+      },
+      "24": {
+        "wrap_pct": 68.4,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.044
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.056
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.038
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.075
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.059
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.059
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.071
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.054
+        }
+      },
+      "32": {
+        "wrap_pct": 73.3,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.047
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.047
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.072
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.08
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.047
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.047
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.091
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.075
+        }
+      },
+      "40": {
+        "wrap_pct": 76.6,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.078
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.081
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.066
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.104
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.078
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.078
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.064
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.092
+        }
+      },
+      "48": {
+        "wrap_pct": 77.8,
+        "n_trials": 16,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.07
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.075
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.09
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.146
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.075
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.075
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.124
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.101
+        }
+      }
+    },
+    "T1D_GenLWE128_Tern_TernErr": {
+      "16": {
+        "wrap_pct": 55.6,
+        "n_trials": 12,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.031
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.026
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.031
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.031
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.055
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.063
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.077
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.067
+        }
+      },
+      "24": {
+        "wrap_pct": 59.8,
+        "n_trials": 12,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.031
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.028
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.094
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.094
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.067
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.075
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.104
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.109
+        }
+      },
+      "32": {
+        "wrap_pct": 66.1,
+        "n_trials": 12,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.068
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.07
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.13
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.13
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.064
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.067
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.077
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.074
+        }
+      },
+      "48": {
+        "wrap_pct": 71.7,
+        "n_trials": 12,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.102
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.087
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.198
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.198
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.104
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.152
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.132
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.117
+        }
+      },
+      "85": {
+        "wrap_pct": 79.0,
+        "n_trials": 12,
+        "OLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.164
+        },
+        "Fisher_WLS": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.286
+        },
+        "NoMod_Tukey_Oracle1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.257
+        },
+        "NoMod_Tukey_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.257
+        },
+        "Hetero_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.13
+        },
+        "Mod_Droplet_1": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.196
+        },
+        "Mod_Droplet_GPU64_L2": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.157
+        },
+        "Mod_Droplet_GPU64": {
+          "exact_pct": 0.0,
+          "mean_f1": 0.194
+        }
+      }
+    }
+  }
+}

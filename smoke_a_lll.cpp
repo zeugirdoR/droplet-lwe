@@ -7,30 +7,31 @@
 #include <vector>
 
 using i128 = __int128_t;
+using f80 = long double;
 
 static void full_mgs(
     const std::vector<std::vector<i128>>& basis,
-    std::vector<std::vector<double>>& b_star,
-    std::vector<std::vector<double>>& mu,
-    std::vector<double>& b_norm
+    std::vector<std::vector<f80>>& b_star,
+    std::vector<std::vector<f80>>& mu,
+    std::vector<f80>& b_norm
 ) {
     const size_t d = basis.size();
     for (size_t i = 0; i < d; ++i) {
         for (size_t l = 0; l < d; ++l) {
-            b_star[i][l] = static_cast<double>(basis[i][l]);
+            b_star[i][l] = static_cast<f80>(basis[i][l]);
         }
         for (size_t j = 0; j < i; ++j) {
-            double dot = 0.0;
+            f80 dot = 0.0L;
             for (size_t l = 0; l < d; ++l) {
                 dot += b_star[i][l] * b_star[j][l];
             }
-            double m = (b_norm[j] > 1e-12) ? (dot / b_norm[j]) : 0.0;
+            f80 m = (b_norm[j] > 1e-12L) ? (dot / b_norm[j]) : 0.0L;
             mu[i][j] = m;
             for (size_t l = 0; l < d; ++l) {
                 b_star[i][l] -= m * b_star[j][l];
             }
         }
-        double sq = 0.0;
+        f80 sq = 0.0L;
         for (size_t l = 0; l < d; ++l) {
             sq += b_star[i][l] * b_star[i][l];
         }
@@ -40,13 +41,13 @@ static void full_mgs(
 
 static inline void red(
     std::vector<std::vector<i128>>& basis,
-    std::vector<std::vector<double>>& mu,
+    std::vector<std::vector<f80>>& mu,
     size_t k,
     size_t l,
     size_t d
 ) {
-    double q = std::round(mu[k][l]);
-    if (std::abs(q) >= 1.0) {
+    f80 q = std::round(mu[k][l]);
+    if (std::abs(q) >= 1.0L) {
         i128 q_int = static_cast<i128>(q);
         for (size_t col = 0; col < d; ++col) {
             basis[k][col] -= q_int * basis[l][col];
@@ -58,11 +59,11 @@ static inline void red(
     }
 }
 
-static void lll_reduce(std::vector<std::vector<i128>>& basis, double delta) {
+static void lll_reduce(std::vector<std::vector<i128>>& basis, f80 delta) {
     const size_t d = basis.size();
-    std::vector<std::vector<double>> b_star(d, std::vector<double>(d, 0.0));
-    std::vector<std::vector<double>> mu(d, std::vector<double>(d, 0.0));
-    std::vector<double> b_norm(d, 0.0);
+    std::vector<std::vector<f80>> b_star(d, std::vector<f80>(d, 0.0L));
+    std::vector<std::vector<f80>> mu(d, std::vector<f80>(d, 0.0L));
+    std::vector<f80> b_norm(d, 0.0L);
 
     full_mgs(basis, b_star, mu, b_norm);
 
@@ -71,15 +72,15 @@ static void lll_reduce(std::vector<std::vector<i128>>& basis, double delta) {
 
     while (k < d) {
         red(basis, mu, k, k - 1, d);
-        double mu_kk1 = mu[k][k - 1];
+        f80 mu_kk1 = mu[k][k - 1];
         if (b_norm[k] < (delta - mu_kk1 * mu_kk1) * b_norm[k - 1]) {
-            double b_new = b_norm[k] + mu_kk1 * mu_kk1 * b_norm[k - 1];
-            if (b_new <= 1e-12) {
+            f80 b_new = b_norm[k] + mu_kk1 * mu_kk1 * b_norm[k - 1];
+            if (b_new <= 1e-12L) {
                 full_mgs(basis, b_star, mu, b_norm);
                 k = 1;
                 continue;
             }
-            double mu_new = mu_kk1 * b_norm[k - 1] / b_new;
+            f80 mu_new = mu_kk1 * b_norm[k - 1] / b_new;
             b_norm[k] = b_norm[k - 1] * b_norm[k] / b_new;
             b_norm[k - 1] = b_new;
             mu[k][k - 1] = mu_new;
@@ -89,16 +90,16 @@ static void lll_reduce(std::vector<std::vector<i128>>& basis, double delta) {
                 std::swap(mu[k - 1][j], mu[k][j]);
             }
             for (size_t i = k + 1; i < d; ++i) {
-                double t = mu[i][k];
+                f80 t = mu[i][k];
                 mu[i][k] = mu[i][k - 1] - mu_kk1 * t;
                 mu[i][k - 1] = t + mu_new * mu[i][k];
             }
 
             swaps += 1;
-            if (swaps % 2500 == 0) {
+            if (swaps % 1500 == 0) {
                 full_mgs(basis, b_star, mu, b_norm);
             }
-            if (swaps > d * d * 25) {
+            if (swaps > d * d * 35) {
                 break;
             }
             if (k > 1) {
