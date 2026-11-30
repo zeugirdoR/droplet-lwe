@@ -4,7 +4,10 @@
 [![Pre-Registered](https://img.shields.io/badge/Methodology-Pre--Registered%20%26%20Red--Teamed-success.svg)](PREREGISTRATION_PHASE1A_SALSA_HE.md)
 
 **Author:** Carlos C. Rodríguez ([omega0.xyz/omega8008](https://omega0.xyz/omega8008) · [github.com/zeugirdoR](https://github.com/zeugirdoR))  
-**Theoretical Foundation:** *Bounded Information Geometry / The Droplet* (`arXiv:2603.13613`, [`TOI-droplet`](https://github.com/zeugirdoR/TOI-droplet))
+**Theoretical Foundation:** *Bounded Information Geometry / The Droplet* (`arXiv:2603.13613`, [`TOI-droplet`](https://github.com/zeugirdoR/TOI-droplet))  
+**Manuscript Preprint (PDF & LaTeX):** [`paper/droplet_lwe_preprint.pdf`](paper/droplet_lwe_preprint.pdf) · [`paper/droplet_lwe_preprint.tex`](paper/droplet_lwe_preprint.tex)
+
+![Empirical & Theoretical Phase Diagram Across 1,140 Pre-Registered LWE Instances](paper/droplet_lwe_phase_diagram.png)
 
 ---
 

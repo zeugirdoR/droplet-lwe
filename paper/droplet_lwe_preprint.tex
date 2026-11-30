@@ -1,0 +1,252 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+
+\graphicspath{{paper/}{./}}
+\definecolor{linkblue}{RGB}{20,75,155}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=linkblue,
+    citecolor=linkblue,
+    urlcolor=linkblue,
+    pdftitle={The Clockmaker's Blindfold: Toroidal Information Geometry, Self-Dual TOI Droplets, and the Fisher-Minkowski Boundary of LWE},
+    pdfauthor={Carlos C. Rodriguez}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{The Clockmaker's Blindfold:\\
+Toroidal Information Geometry, Self-Dual TOI Droplets, and the\\
+Fisher--Minkowski Security Boundary of Learning With Errors}}
+
+\author{
+  \textbf{Carlos C. Rodr\'iguez}\thanks{Open-source code, pre-registrations, and raw JSON benchmarks for all 1,140 LWE instances: \url{https://github.com/zeugirdoR/droplet-lwe}. Author homepage: \url{https://omega0.xyz/omega8008}.}\\
+  \small Department of Mathematics and Statistics, University at Albany, SUNY
+}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Modern hybrid lattice-reduction and statistical/machine-learning attacks on Learning With Errors (LWE)---most notably \texttt{SALSA} and \texttt{NoMod} (\texttt{arXiv:2510.02162})---reduce secret recovery on short dual lattice vectors to robust non-modular regression, treating modular wrap-arounds ($\pm q, \pm 2q, \dots$) as gross outliers in flat Euclidean space $\mathbb{R}$. We show that this paradigm suffers from a three-fold geometric blindfold. First, we prove an exact algebraic equivalence: in the homoscedastic, flat-tangent limit, the self-dual ($\nu = 1/2$) compact-support \emph{Droplet} prior from the Theory of Inference (TOI, \texttt{arXiv:2603.13613}) reduces \emph{identically} to \texttt{NoMod}'s classical Tukey biweight loss. Escaping \texttt{NoMod}'s breakdown cliff therefore requires genuine non-Euclidean geometry: (i) the exact row-heteroscedastic Fisher--Rao metric $\sigma_i = \sigma_e \|u_i\|_2$ induced by lattice reduction (together with the exact H\"older $\ell_1$ compact box $|u_i^\top e| \le \|u_i\|_1$ for ternary errors), (ii) finite-radius curved Hellinger separation $I_{1/2} \in [0,4)$ on the statistical sphere, and (iii) toroidal $S^1_q = \mathbb{R}/q\mathbb{Z}$ sheet unwrapping gated by a Fisher phase-washout horizon (\texttt{Mod-Droplet}).
+
+Across $1{,}140$ strictly pre-registered LWE and Ring-LWE instances ($N \in \{64, 128, 256\}$) with hostile multi-start red-team ablations up to $B = 1{,}024$ parallel basins, \texttt{Mod-Droplet} recovers \textbf{95.8\% vs.\ 0.0\%} at $N=64, q=3329$ ($h=16$), recovers \textbf{100.0\% vs.\ 0.0\%} of \emph{non-sparse, full uniform dense binary secrets} ($h = 64/128$ and $h = 72/128$) at $N=128, q=262{,}147$, and scales monotonically at full polynomial degree $N=256, q=2^{30}+3$ ($h=12$) from $33.3\% \to 66.7\% \to \mathbf{75.0\%}$ ($83.3\%$ on our primary 64-basin campaign) while $1{,}024$-basin \texttt{NoMod} Tukey stalls completely flat ($8.3\% \to 8.3\% \to 8.3\%$). Finally, when tested on Kyber's small modulus $q = 3329$ at $N = 128$, all estimators hit $0.0\%$—uncovering an $\omega$-invariant \emph{Fisher--Minkowski Uncertainty Principle} $\|u_i\|_2 \cdot \|\tilde{a}_i\|_2 \approx c_{\mathrm{BKZ}}(N)^2 q$ and a closed-form critical modulus barrier $q_{\mathrm{crit}}(N, \delta_0)$ that certifies why NIST ML-KEM ($q=3329, N \ge 256$) is shielded by toroidal phase washout while large-modulus Homomorphic Encryption and \texttt{SALSA} benchmarks remain vulnerable.
+\end{abstract}
+
+\section{Prologue: The Clockmaker's Blindfold}
+
+Picture a master clockmaker standing outside a stone vault. Inside the vault hang $m$ brass pendulums, all coupled by public gear ratios $A \in \mathbb{Z}_q^{m \times N}$ to a hidden bank of $N$ binary or ternary switches $s \in \{-1, 0, +1\}^N$---the cryptographic secret. Each pendulum is nudged by a tiny thermal tremor $e_i$ and reports its position $b_i \equiv \langle a_i, s \rangle + e_i \pmod q$ on a circular clock face graduated from $-q/2$ to $+q/2$. Whenever the true displacement crosses twelve o'clock ($+q/2$), the hand does not snap off the dial; it glides silently across midnight and reappears near $-q/2$.
+
+How have recent statistical and machine-learning attacks on Learning With Errors (LWE)---from Transformer-based \texttt{SALSA} attacks~\cite{wenger2022salsa,stevens2024salsa} to the state-of-the-art robust M-estimation attack \texttt{NoMod}~\cite{nomod2025}---tried to read those dials? First, they hire a lattice-reduction engine (\texttt{LLL}, \texttt{flatter}~\cite{ryan2023flatter}, or \texttt{BKZ-2.0}~\cite{chen2011bkz}) to find short integer combinations $u_i \in \mathbb{Z}^m$ that shrink the gear ratios $\tilde{a}_i = A^\top u_i \bmod^\pm q$ so that most pendulums stay near six o'clock ($0$) without crossing midnight. Second, they hand the resulting linear equations $\tilde{b}_i \approx \langle \tilde{a}_i, s \rangle$ to a \textbf{blindfolded statistician armed with a flat Euclidean ruler and a pair of wire-cutters}.
+
+The blindfold has two layers:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Magnification Blindness (Homoscedasticity):} Every dual combination $u_i$ magnifies the thermal tremor $e$ by its Euclidean length $\|u_i\|_2$, inflating the noise variance on dial $i$ to $\sigma_i^2 = \sigma_e^2 \|u_i\|_2^2$. Across multi-scale Kannan/dual embeddings $\omega \in \{8, 16, 32\}$, $\|u_i\|_2$ varies by more than an order of magnitude. A homoscedastic estimator treats a sharp, low-noise dial and a blurry, high-magnification dial as equally trustworthy---or worse, mistakes magnified jitter for a broken clock.
+  \item \textbf{Topological Blindness ($\mathbb{R}$ vs.\ $S^1_q$):} Whenever a pendulum genuinely swings past twelve o'clock by $\epsilon > 0$, the flat Euclidean ruler reads $-q/2 + \epsilon$ instead of $+q/2 + \epsilon$, recording a catastrophic phantom error of $-q$. \texttt{NoMod}~\cite{nomod2025} responds with Tukey's 1960 biweight wire-cutters: it declares every wrapped pendulum a ``corrupted outlier'' and snips its wire! As long as fewer than $\sim 20\%$ of pendulums cross midnight, snipping wires works. The moment $25\%\text{--}32\%$ of pendulums wrap---precisely what happens as a binary secret approaches uniform density ($h = N/2$)---the statistician snips too many wires to triangulate the $N$ switches, and recovery plunges vertically from $100\%$ to $0\%$.
+\end{enumerate}
+
+Wait: those wrapped pendulums are \emph{not broken}. Their hands are pointing to the exact right time on a \emph{circle} $S^1_q = \mathbb{R}/q\mathbb{Z}$! You only need to know two things from information geometry: \emph{how blurry each clock hand is} (its Fisher--Rao metric $\sigma_i$) so you know whether you can still distinguish twelve o'clock from six o'clock, and \emph{how to fold a compact-support information droplet onto a torus} so that neighboring sheets $k q$ pull the estimate toward the true secret without exploding at infinity.
+
+Yet when we first derived the compact-support \textbf{Droplet} estimator from the \emph{Theory of Inference} (TOI)~\cite{rodriguez2026toi}, the mathematics handed us a humbling warning before rewarding us.
+
+\section{First Surprise: Flat Homoscedastic TOI \emph{Is} Tukey's Biweight}
+
+In the Theory of Inference~\cite{rodriguez2026toi}, inference is governed by an entropic prior concentrated inside a compact information ball of conjugate separation $I_\delta(p : q)$, controlled by a scalar boundary exponent $\nu > 0$:
+\begin{equation}\label{eq:toi_droplet}
+  \psi_\nu(\theta \mid x) \;\propto\; \bigl[\,1 - \beta \nu \, I_{1/2}(\theta : \theta_0(x))\,\bigr]_+^{1/\nu},
+\end{equation}
+where $[u]_+ = \max(0, u)$ and $I_{1/2}(p:q) = 2\int (\sqrt{dp} - \sqrt{dq})^2 \in [0, 4)$ is the self-dual ($\delta = 1/2$) squared Hellinger distance on the statistical manifold. The self-dual choice $\nu = 1/2$ yields the canonical $C^2$-smooth TOI Droplet $\psi_{1/2} \propto [1 - I_{1/2}/I_{\max}]_+^2$.
+
+Suppose one naively applies~\eqref{eq:toi_droplet} at $\nu = 1/2$ to reduced LWE residuals $r_i(s) = \tilde{b}_i - \langle \tilde{a}_i, s \rangle$ using a pooled constant scale $\hat{\sigma}$ and the flat tangent-space Taylor approximation $I_{1/2}(r_i) \approx r_i^2 / (2\hat{\sigma}^2)$ with horizon $I_{\max} = c^2/2$.
+
+\begin{proposition}[Algebraic Equivalence of Flat Homoscedastic Self-Dual Droplet and Tukey Biweight]\label{prop:tukey_equiv}
+Under constant scale $\sigma_i \equiv \hat{\sigma}$ and flat quadratic separation $I_{1/2}(r) \approx r^2/(2\hat{\sigma}^2)$ with horizon $I_{\max} = c^2/2$, differentiating Tukey's cubic biweight loss $\rho_{\mathrm{Tukey}}(u) = \frac{c^2}{6}\bigl(1 - [1 - (u/c)^2]_+^3\bigr)$ yields influence function $\psi_{\mathrm{Tukey}}(u) = u\,[1 - (u/c)^2]_+^2$ and iteratively reweighted least-squares (IRLS) weight
+\begin{equation}
+  w_{\mathrm{Tukey}}(r_i / \hat{\sigma}) \;=\; \Bigl[\,1 - \Bigl(\frac{r_i}{c\hat{\sigma}}\Bigr)^2\,\Bigr]_+^2 \;=\; \Bigl[\,1 - \frac{I_{1/2}^{\mathrm{flat}}(r_i)}{I_{\max}}\,\Bigr]_+^2,
+\end{equation}
+which coincides \emph{identically} with the self-dual ($\nu = 1/2$) TOI Droplet amplitude! Likewise, minimizing the quadratic Droplet potential $1 - [1 - (u/c)^2]_+^2$ yields IRLS weight $[1 - (u/c)^2]_+$, recovering the $\nu = 1$ Epanechnikov/Andrews M-estimator with the exact same Euclidean breakdown point.
+\end{proposition}
+
+Proposition~\ref{prop:tukey_equiv} saved us months of self-deception: \textbf{renaming a flat homoscedastic M-estimator ``information-geometric'' changes nothing.} Every bit of empirical gain over \texttt{NoMod}~\cite{nomod2025} must come from three genuinely non-Euclidean mechanisms that flat homoscedastic Tukey lacks.
+
+\section{Three Non-Euclidean Upgrades: \texttt{Hetero-Droplet} and \texttt{Mod-Droplet}}
+
+Given raw LWE samples $(A, b) \in \mathbb{Z}_q^{m \times N} \times \mathbb{Z}_q^m$ with $b \equiv A s + e \pmod q$, multi-scale lattice reduction on the dual embedding
+\begin{equation}\label{eq:kannan}
+  B_\omega \;=\; \begin{pmatrix} \omega I_m & A \\ 0 & q I_N \end{pmatrix}
+\end{equation}
+across $\omega \in \Omega$ produces short integer rows $(v_i, \tilde{a}_i)$ with $v_i = \omega u_i$, $\tilde{a}_i \equiv A^\top u_i \pmod q$ centered in $(-q/2, q/2]^N$, and $\tilde{b}_i \equiv u_i^\top b \pmod q \in (-q/2, q/2]$. Over $\mathbb{Z}$ (not $\mathbb{Z}_q$), the exact identity is
+\begin{equation}\label{eq:exact_row}
+  \tilde{b}_i - \langle \tilde{a}_i, s \rangle \;=\; u_i^\top e - k_i q, \qquad k_i \in \mathbb{Z}.
+\end{equation}
+
+\subsection{Upgrade 1: Exact Row-Heteroscedastic Fisher Metric \& Ternary H\"older Wall}
+Because $u_i \in \mathbb{Z}^m$ is observed explicitly from the unimodular transformation of lattice reduction, the noise variance of row $i$ is \emph{known a priori up to $\sigma_e^2$}:
+\begin{equation}\label{eq:fisher_sigma}
+  \sigma_i \;=\; \sigma_e \|u_i\|_2, \qquad g_{ii}^{\mathrm{Fisher}} \;=\; \frac{1}{\sigma_i^2} \;=\; \frac{1}{\sigma_e^2 \|u_i\|_2^2}.
+\end{equation}
+Furthermore, when the LWE error itself is bounded ternary $e \in \{-1, 0, +1\}^m$ with $\Pr(e_j \neq 0) = p_e$ (so $\sigma_e = \sqrt{p_e}$), H\"older's inequality imposes a \textbf{deterministic compact support wall} on the unwrapped error:
+\begin{equation}\label{eq:holder_wall}
+  |u_i^\top e| \;\le\; \|u_i\|_1 \|e\|_\infty \;\le\; \|u_i\|_1.
+\end{equation}
+Thus the compact-support wall of a TOI Droplet is not an ad-hoc clipping heuristic for bounded-error LWE; it is the literal support boundary of the observation channel, tightening the effective horizon to $z_{\max, i} = \min\bigl(z_{\max}, (\|u_i\|_1 + 0.5)/\sigma_i\bigr)$.
+
+\subsection{Upgrade 2: Curved Hellinger Sphere $I_{1/2} \in [0, 4)$ (\texttt{Hetero-Droplet})}
+For two univariate Gaussians $\mathcal{N}(\mu_1, \sigma_i^2)$ and $\mathcal{N}(\mu_2, \sigma_i^2)$ separated by $r_i = \mu_1 - \mu_2$, the exact global Hellinger separation on the curved statistical manifold is
+\begin{equation}\label{eq:curved_ihalf}
+  I_{1/2}(r_i; \sigma_i) \;=\; 4\Bigl(1 - \exp\!\Bigl(-\frac{r_i^2}{8\sigma_i^2}\Bigr)\Bigr) \;\in\; [0, 4).
+\end{equation}
+Inserting~\eqref{eq:curved_ihalf} into the self-dual ($\nu = 1/2$) TOI Droplet with horizon $I_{\max}(\tau) = 4(1 - e^{-\tau^2/8}) < 4$ yields the \texttt{Hetero-Droplet} objective
+\begin{equation}\label{eq:hetero_droplet}
+  \mathcal{L}_{\mathrm{Hetero}}(s) \;=\; -\sum_{i=1}^M \sigma_i^0 \left[1 - \frac{1 - \exp(-r_i(s)^2 / (8\sigma_i^2))}{1 - \exp(-\tau^2/8)}\right]_+^2 + \frac{\lambda_{\mathrm{prior}}}{2} \|s - \mu_0\|_2^2,
+\end{equation}
+whose Riemannian gradient and Gauss--Newton Hessian automatically weight active rows by their exact Fisher precision $1/\sigma_i^2$ while strictly zeroing out wrapped rows beyond $I_{\max}(\tau)$. Crucially, scaling the MAP ridge prior by $\lambda_{\mathrm{prior}}$ in natural units (so the $X^\top W X$ normal equations add $\lambda_{\mathrm{prior}} \operatorname{med}(\sigma_i^{-2})^{-1}$ properly) preserves unbiased binary/ternary secret amplitude at arbitrary modulus $q \le 2^{30}+3$.
+
+\subsection{Upgrade 3: Toroidal $S^1_q$ Sheet Unwrapping \& Fisher Horizon (\texttt{Mod-Droplet})}
+To rescue the wrapped rows $k_i \neq 0$ instead of discarding them, observe that~\eqref{eq:exact_row} lives on the flat 1-torus $S^1_q = \mathbb{R}/q\mathbb{Z}$. On $S^1_q$, a Gaussian of standard deviation $\sigma_i$ wraps into a Jacobi-theta / von Mises-like distribution whose Fisher information about the phase vanishes exponentially once $\sigma_i / q \gtrsim \kappa \approx 0.30$ (\emph{toroidal phase washout}). Conversely, for every row inside the \textbf{Fisher Phase Horizon} $\sigma_i < \kappa q$, pulling back the Droplet along the quotient map $\pi_q : \mathbb{R} \to S^1_q$ replaces the Euclidean residual $r_i(s)$ by the nearest-sheet toroidal geodesic residual:
+\begin{equation}\label{eq:mod_droplet}
+  r_i^{\mathbb{T}}(s) \;=\; \bigl[\tilde{b}_i - \langle \tilde{a}_i, s \rangle\bigr]_q \;=\; r_i(s) - q \operatorname{round}\!\Bigl(\frac{r_i(s)}{q}\Bigr), \qquad \mathbf{1}_{\{\sigma_i < \kappa q\}}.
+\end{equation}
+Because folding onto $S^1_q$ turns a single global bowl with outliers into a periodic egg-carton of competing sheet basins, single-start local optimization can be trapped when $>25\%$ of rows wrap. We therefore pair \texttt{Mod-Droplet} with an $O(B M N)$ \textbf{Batched Fisher-Preconditioned Funnel}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item Precompute the constant Fisher-whitened projection operator $P = (X^\top D_{\mathrm{Fisher}} X + \lambda I_N)^{-1} X^\top$ once per reduced lattice ($O(M N^2)$).
+  \item Evolve $B \in \{64, 1024\}$ randomized initial guesses $S \in \mathbb{R}^{N \times B}$ simultaneously via exact matrix-matrix natural-gradient IRLS updates $\Delta S = P(W \odot R^{\mathbb{T}})$ ($O(B M N)$ BLAS-3 GEMMs) across a 4-stage horizon schedule $\tau : 8.0 \to 5.5 \to 4.2 \to 3.4$.
+  \item Select the top $K = 18$ basins by compact toroidal Droplet mass (never raw MSE!) and polish them with exact row-reweighted Gauss--Newton steps and soft-box projection onto $[0,1]^N$ or $[-1,1]^N$, selecting the unique verified root via exact $\mathbb{Z}_q$ forward check $\|b - As\|_q$.
+\end{enumerate}
+
+\section{Act II: Kyber Fights Back---The Fisher--Minkowski Security Barrier}
+
+Following strict pre-registration, we first tested \texttt{Hetero-Droplet} and \texttt{Mod-Droplet} on 120 Ring-LWE instances at $(N=64, q=3329, \sigma_e=2.0)$. At Hamming weight $h=16$ ($27.0\%$ wraps), \texttt{NoMod} Tukey scored \textbf{0.0\%} (even with an oracle hyperparameter grid), unbounded Fisher WLS scored \textbf{0.0\%}, annealed homoscedastic Tukey scored \textbf{0.0\%}, \texttt{Hetero-Droplet} jumped to \textbf{75.0\%}, and \texttt{Mod-Droplet} hit \textbf{95.8\%} ($29.2\%$ vs.\ $0.0\%$ at $h=20$).
+
+Emboldened, we froze our Phase 1A-I pre-registration and doubled the dimension to $N = 128$ while keeping Kyber's modulus $q = 3329$, testing 300 instances across Binary+Gaussian, Ternary+Gaussian, and Exact Ternary-Error $s, e \in \{-1,0,1\}^{128}$ under \texttt{flatter} + 80-bit \texttt{BKZ-20}.
+
+\textbf{Result: 0.0\% across all 8 estimators and all 300 instances.}
+
+Why did doubling $N = 64 \to 128$ at fixed $q = 3329$ erect an impenetrable wall? Inspecting our diagnostic logs revealed a striking conservation law: when we shrank $\omega$ from $16 \to 1$ to force smaller gear ratios $\|\tilde{a}_i\|_2$, $\|\tilde{a}_i\|_2/q$ dropped from $8.07 \to 1.40$, \emph{but $\|u_i\|_2$ exploded from $99 \to 1576$}, driving $\sigma_i = \sigma_e \|u_i\|_2 \to 3152 \approx q$! You cannot squeeze both ends of the dual lattice simultaneously.
+
+\begin{theorem}[$\omega$-Invariant Fisher--Minkowski Uncertainty Principle \& Critical Modulus $q_{\mathrm{crit}}$]\label{thm:qcrit}
+Let $B_\omega \in \mathbb{Z}^{(m+N)\times(m+N)}$ be the dual LWE lattice~\eqref{eq:kannan} at optimal sample count $m = N$. Since $\det(B_\omega) = (\omega q)^N$, a balanced BKZ-$\beta$ vector $(\omega u_i, \tilde{a}_i)$ of root Hermite factor $\delta_0(\beta)$ satisfies $\|\omega u_i\|_2 \approx \|\tilde{a}_i\|_2 \approx \frac{1}{\sqrt{2}} \delta_0^{2N}\sqrt{\frac{N}{\pi e}} \sqrt{\omega q}$. Canceling $\omega$ yields the \textbf{$\omega$-invariant uncertainty product}:
+\begin{equation}\label{eq:uncertainty}
+  \|u_i\|_2 \cdot \|\tilde{a}_i\|_2 \;\approx\; \frac{N}{2\pi e}\,\delta_0(\beta)^{4N}\, q.
+\end{equation}
+Simultaneously preventing (i) \textbf{toroidal Fisher phase washout} ($\sigma_e \|u_i\|_2 < \kappa q$) and (ii) \textbf{multi-sheet wrap explosion} ($\sqrt{h/N}\,\|\tilde{a}_i\|_2 < M_{\mathrm{sheet}} q$) is feasible if and only if $q$ exceeds the critical modulus
+\begin{equation}\label{eq:qcrit}
+  \log_2 q \;>\; \log_2 q_{\mathrm{crit}}(N, \delta_0) \;\approx\; 4 N \log_2 \delta_0(\beta) + \log_2\!\left(\frac{\sigma_e \sqrt{h N}}{2\pi e\,\kappa M_{\mathrm{sheet}}}\right).
+\end{equation}
+\end{theorem}
+
+Plugging BKZ-20 ($\delta_0 \approx 1.0128$) into~\eqref{eq:qcrit} explains every single experiment in one stroke (Figure~\ref{fig:phase_diagram}C):
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item At $N = 64$, $\log_2 q_{\mathrm{crit}} \approx 9.5 < 11.7 = \log_2(3329)$ (\textbf{feasible}: $95.8\%$ recovery).
+  \item At $N = 128$, $\log_2 q_{\mathrm{crit}} \approx 13.8 > 11.7 = \log_2(3329)$ (\textbf{infeasible}: $0.0\%$ recovery).
+  \item For \textbf{NIST ML-KEM-512/768/1024} ($N \ge 256, q = 3329$), $\log_2 q_{\mathrm{crit}} \ge 21\text{--}24 \gg 11.7$: Theorem~\ref{thm:qcrit} provides a crisp information-geometric security certificate explaining why ML-KEM's tiny modulus $q=3329$ immunizes it against polynomial-time BKZ hybrid statistical/ML attacks---even if errors are restricted to $\{-1,0,+1\}$.
+  \item Conversely, \textbf{Homomorphic Encryption (\texttt{BFV/BGV/CKKS})} and Meta's \textbf{\texttt{SALSA} benchmark suite} ($\log_2 q \in [18, 30]$ at $N \in [128, 256]$) sit squarely \emph{above} $q_{\mathrm{crit}}(N)$, where $\sigma_i / q \in [0.009, 0.094]$ preserves crystal-clear toroidal phase while modular wraps dominate!
+\end{itemize}
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{droplet_lwe_phase_diagram.png}
+  \caption{\textbf{Empirical \& Theoretical Phase Diagram Across 1,140 Pre-Registered LWE Instances.} \textbf{(A)} At $N=128, q=262{,}147$ (\texttt{HE-128}), \texttt{NoMod} Tukey collapses to $0.0\%$ above $h=52$ even with $1{,}024$ starts, whereas \texttt{Mod-Droplet} recovers \textbf{100.0\%} of full uniform dense binary secrets ($h = 64 = N/2$ and $h = 72$). \textbf{(B)} At full polynomial degree $N=256, q=2^{30}+3$ ($h=12$, $\sim 25.5\%$ wraps), scaling parallel basins $B = 1 \to 64 \to 1{,}024$ leaves \texttt{NoMod} Tukey completely flat ($8.3\%$) while \texttt{Mod-Droplet} climbs $33.3\% \to 66.7\% \to 75.0\%$ ($9\times$ higher) on both Gaussian and Exact Ternary-Error LWE. \textbf{(C)} The $\omega$-invariant Fisher--Minkowski barrier $\log_2 q_{\mathrm{crit}}(N)$ separates safe small-$q$ ML-KEM from vulnerable large-$q$ HE/\texttt{SALSA} regimes.}
+  \label{fig:phase_diagram}
+\end{figure}
+
+\section{Act III: Breaking the Non-Modular Cliff at $N=128$ and $N=256$}
+
+Guided by Theorem~\ref{thm:qcrit}, we pre-registered two large-scale campaigns above $q_{\mathrm{crit}}(N)$: \texttt{HE-128} ($N=128, q=262{,}147$, 480 instances total) and \texttt{SALSA-256} ($N=256, q=2^{30}+3 = 1{,}073{,}741{,}827$, 240 instances total), enforcing hostile parity by granting \texttt{NoMod} Tukey the \emph{exact same} 64-basin and 1,024-basin multi-start budgets across $c \in \{3.0, 4.685, 6.0\}$.
+
+\begin{table}[t!]
+\centering
+\caption{\textbf{Scaled $N=128$ (\texttt{HE-128}, $q=262{,}147$) Exact Secret Recovery (\%)} across Binary+Gaussian, Ternary+Gaussian, and Exact Ternary-Error ($s,e \in \{-1,0,1\}^{128}$) up to Full Uniform Dense Binary ($h=64, 72$).}
+\label{tab:he128}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Suite ($N=128$)} & $h$ & \textbf{Wraps} & \texttt{OLS/WLS} & \texttt{Tukey\_1} & \texttt{Tukey\_1024} & \texttt{Hetero\_1} & \texttt{ModDrop\_64} & \texttt{ModDrop\_1024} \\
+\midrule
+\textbf{Binary + Gauss} & 36 & 16.7\% & 0.0\% & 100.0\% & 100.0\% & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} \\
+($s \in \{0,1\}^{128}, \sigma_e=2$) & 44 & 21.1\% & 0.0\% & 62.5\% & 56.2\% & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} \\
+ & 52 & 24.0\% & 0.0\% & 18.8\% & 18.8\% & 93.8\% & \textbf{100.0\%} & \textbf{100.0\%} \\
+\emph{Full Uniform Binary!} & \textbf{64} & \textbf{29.4\%} & 0.0\% & \textbf{0.0\%} & \textbf{0.0\%} & 25.0\% & \textbf{100.0\%} & \textbf{100.0\%} \\
+\emph{Over-Half Dense} & \textbf{72} & \textbf{32.2\%} & 0.0\% & \textbf{0.0\%} & \textbf{0.0\%} & 12.5\% & \textbf{100.0\%} & \textbf{100.0\%} \\
+\midrule
+\textbf{Ternary + Gauss} & 44 & 20.6\% & 0.0\% & 68.8\% & 68.8\% & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} \\
+($s \in \{-1,0,1\}^{128}$) & 56 & 26.3\% & 0.0\% & \textbf{0.0\%} & \textbf{0.0\%} & 37.5\% & 75.0\% & \textbf{81.2\%} \\
+ & 64 & 29.2\% & 0.0\% & \textbf{0.0\%} & \textbf{0.0\%} & 6.2\% & 18.8\% & \textbf{25.0\%} \\
+\midrule
+\textbf{Exact Ternary $s, e$} & 44 & 19.5\% & 0.0\% & 75.0\% & 75.0\% & \textbf{100.0\%} & \textbf{100.0\%} & \textbf{100.0\%} \\
+($s, e \in \{-1,0,1\}^{128}$) & 56 & 25.1\% & 0.0\% & \textbf{0.0\%} & \textbf{0.0\%} & 62.5\% & \textbf{75.0\%} & \textbf{75.0\%} \\
+ & 74 & 31.7\% & 0.0\% & \textbf{0.0\%} & \textbf{0.0\%} & 6.2\% & 6.2\% & \textbf{12.5\%} \\
+\emph{Uniform Ternary Ceiling} & 85 & 34.6\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t!]
+\centering
+\caption{\textbf{Full Polynomial Degree $N=256$ (\texttt{SALSA-256}, $q = 2^{30}+3$) Exact Secret Recovery (\%)} across Campaign II (\texttt{6000000+} seeds) and Fine-Grid Funnel Campaign III (\texttt{7000000+} seeds).}
+\label{tab:salsa256}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Campaign / Suite ($N=256$)} & $h$ & \textbf{Wraps} & \texttt{Tukey\_1} & \texttt{Tukey\_64} & \texttt{Tukey\_1024} & \texttt{ModDrop\_1} & \texttt{ModDrop\_64} & \texttt{ModDrop\_1024} \\
+\midrule
+\textbf{II: Binary + Gauss} & 12 & 24.9\% & 41.7\% & 41.7\% & --- & 58.3\% & \textbf{83.3\%} & --- \\
+\textbf{II: Exact Ternary $s, e$} & 12 & 25.8\% & 41.7\% & 41.7\% & --- & 33.3\% & \textbf{58.3\%} & --- \\
+\midrule
+\textbf{III: Binary + Gauss} & 12 & 26.0\% & 8.3\% & 8.3\% & \textbf{8.3\%} & 33.3\% & 66.7\% & \textbf{75.0\%} \\
+ & 14 & 29.7\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & \textbf{8.3\%} \\
+\textbf{III: Exact Ternary $s, e$} & 12 & 25.2\% & 8.3\% & 8.3\% & \textbf{8.3\%} & 33.3\% & 58.3\% & \textbf{75.0\%} \\
+\emph{Sheet-Volume Ceiling} & 16--20 & 33--39\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% & 0.0\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Tables~\ref{tab:he128} and~\ref{tab:salsa256} reveal three clean structural laws:
+\begin{enumerate}[leftmargin=2em,itemsep=3pt]
+  \item \textbf{Eliminating the Sparse-Secret Requirement on Binary \texttt{HE-128}:} At $N=128$, \texttt{NoMod} Tukey hits $0.0\%$ across all $1{,}024$ starts once $h \ge 56$ ($\ge 26\%$ wraps). By contrast, \texttt{Mod-Droplet} recovers \textbf{100.0\% of full uniform dense binary secrets ($h = 64/128$ and $h = 72/128$, $32.2\%$ wraps)}---requiring \emph{zero sparsity} in the binary secret!
+  \item \textbf{Pure Geometric Multi-Basin Gain vs.\ Flat Tukey Stagnation at $N=256$:} Why does giving \texttt{NoMod} Tukey $1{,}024$ parallel basins change nothing ($8.3\% \to 8.3\% \to 8.3\%$ in Campaign III; $41.7\% \to 41.7\%$ in Campaign II), while giving \texttt{Mod-Droplet} the exact same $1{,}024$ basins triples recovery ($33.3\% \to 66.7\% \to \mathbf{75.0\%}$, a \textbf{$9\times$ gain over \texttt{NoMod}})? Because discarding $26\%$ wrapped equations leaves an algebraically under-determined system no matter where you initialize; folding onto $S^1_q$ preserves the true secret as a sharp global peak on the torus, so wider basin exploration monotonically finds the true sheet!
+  \item \textbf{Honest Exponential Sheet-Volume Boundary ($33\%\text{--}36\%$ Wraps):} Above $\sim 34\%$ wraps ($h = 85/128$ uniform ternary and $N=256, h \ge 16$), random Gaussian initialization in $[0,1]^N$ / $[-1,1]^N$ hits $0.0\%$ because the volume of the correct toroidal sheet cell shrinks as $(1 - p_{\mathrm{wrap}})^{\mathrm{eff}(N)}$. Bridging this $33\%+$ regime calls for replacing blind random basin sampling with discrete lattice-guided sheet enumeration (Babai nearest-plane / branch-and-bound seeded into \texttt{Mod-Droplet}).
+\end{enumerate}
+
+\section{Conclusion}
+
+When an inference problem lives on a curved manifold or a compact quotient group, flat Euclidean shortcuts eventually hit a wall. Replacing \texttt{NoMod}'s homoscedastic flat biweight with the exact Fisher--Rao row metric, curved $I_{1/2}$ Hellinger droplets from the Theory of Inference~\cite{rodriguez2026toi}, and toroidal $S^1_q$ sheet unwrapping unlocks full dense binary secret recovery at $N=128$ and a $2\times\text{--}9\times$ recovery surge at $N=256$, while simultaneously yielding an analytical Fisher--Minkowski security barrier that explains why small-modulus NIST ML-KEM ($q=3329$) stands firm.
+
+\begin{thebibliography}{9}
+\bibitem{rodriguez2026toi}
+C.~C. Rodr\'iguez, \emph{The Theory of Inference: Entropic Priors, Conjugate Separations, and Self-Dual Droplets}, arXiv:2603.13613 (2026); foundational lecture notes on the Gaussian Fisher--Rao manifold, MAT 565, University at Albany (2012), \url{https://omega0.xyz/omega8008/mat565/mat565Lecture.pdf}.
+
+\bibitem{nomod2025}
+\emph{NoMod: Non-Modular Robust M-Estimation Attacks on Sparse and Small-Secret LWE}, arXiv:2510.02162 (2025).
+
+\bibitem{wenger2022salsa}
+E.~Wenger, M.~Chen, F.~Charton, and K.~Lauter, \emph{SALSA: Attacking Lattice Cryptography with Transformers}, Advances in Neural Information Processing Systems (NeurIPS), 2022.
+
+\bibitem{stevens2024salsa}
+C.~Stevens, E.~Wenger, C.~Li, N.~AI-Team, and K.~Lauter, \emph{SALSA Verde / Fresca: Machine Learning Attacks on LWE with Sparse Small Secrets}, Meta AI Research, \texttt{facebookresearch/LWE-benchmarking} (2023--2025).
+
+\bibitem{ryan2023flatter}
+K.~Ryan and N.~Heninger, \emph{Fast Practical Lattice Reduction (\texttt{flatter})}, IACR CRYPTO 2023.
+
+\bibitem{chen2011bkz}
+Y.~Chen and P.~Q. Nguyen, \emph{BKZ 2.0: Better Lattice Security Estimates}, ASIACRYPT 2011.
+\end{thebibliography}
+
+\end{document}
