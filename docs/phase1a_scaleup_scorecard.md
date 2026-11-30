@@ -2,8 +2,8 @@
 
 **Date:** November 30, 2026  
 **Workstation:** System76 Pop!_OS — 24-core / 32-thread Intel Core i9-14900HX, 62 GiB RAM, NVIDIA RTX 4070 Laptop GPU  
-**Pre-Registrations:** [PREREGISTRATION_PHASE1A.md](file:///home/crod569/antigravity/smoke_tests/PREREGISTRATION_PHASE1A.md) (`q = 3329` barrier test) & [PREREGISTRATION_PHASE1A_SALSA_HE.md](file:///home/crod569/antigravity/smoke_tests/PREREGISTRATION_PHASE1A_SALSA_HE.md) (`SALSA` / HE modulus curve)  
-**Raw Data Artifacts:** [results_phase1a_tier_1.json](file:///home/crod569/antigravity/smoke_tests/results_phase1a_tier_1.json) (`300` instances), [results_salsa_he_he128.json](file:///home/crod569/antigravity/smoke_tests/results_salsa_he_he128.json) (`240` instances), [results_salsa_he_salsa256.json](file:///home/crod569/antigravity/smoke_tests/results_salsa_he_salsa256.json) (`120` instances) — **`660` scaled LWE instances total**.
+**Pre-Registrations:** [PREREGISTRATION_PHASE1A.md](file:///home/crod569/antigravity/smoke_tests/PREREGISTRATION_PHASE1A.md), [PREREGISTRATION_PHASE1A_SALSA_HE.md](file:///home/crod569/antigravity/smoke_tests/PREREGISTRATION_PHASE1A_SALSA_HE.md), & [PREREGISTRATION_PHASE1A_DENSE_1024.md](file:///home/crod569/antigravity/smoke_tests/PREREGISTRATION_PHASE1A_DENSE_1024.md)  
+**Raw Data Artifacts:** [results_phase1a_tier_1.json](file:///home/crod569/antigravity/smoke_tests/results_phase1a_tier_1.json) (`300`), [results_salsa_he_he128.json](file:///home/crod569/antigravity/smoke_tests/results_salsa_he_he128.json) (`240`), [results_salsa_he_salsa256.json](file:///home/crod569/antigravity/smoke_tests/results_salsa_he_salsa256.json) (`120`), [results_dense1024_he128_dense.json](file:///home/crod569/antigravity/smoke_tests/results_dense1024_he128_dense.json) (`240`), [results_dense1024_salsa256_fine.json](file:///home/crod569/antigravity/smoke_tests/results_dense1024_salsa256_fine.json) (`120`) — **`1,020` scaled LWE instances total**.
 
 ---
 
@@ -83,7 +83,38 @@ At full Kyber/SALSA polynomial degree **$N = 256$** ($d = 512$ lattices), `h = 1
 
 ---
 
-## 3. Recommended Next Steps After Rebooting into NVIDIA Driver `595.104.02`
+## 3. Phase 1A-III: $B = 1024 \to 18$ Fisher-Preconditioned Funnel — Full Uniform Dense Binary Recovery & $N = 256$ Basin Scaling
 
-1. **Reboot once when convenient** (`sudo reboot`) so kernel `7.2.15` + `nvidia_uvm 595.104.02` load cleanly together—`run_phase1a_salsa_he.py` will automatically detect `cuda:0` on your RTX 4070 and accelerate the batched second-order solver by ~40×, letting us scale multi-start basin hopping from $B = 64$ to **$B = 1024\text{–}4096$** in milliseconds!
-2. **Dense Ternary Cliff Sweep (`h = 48 -> 85` on `HE-128` & `h = 14, 16, 18` on `SALSA-256` with $B = 1024$ GPU basins):** Test whether $B = 1024$ RTX 4070 basins push `Mod-Droplet` all the way to **full uniform dense ternary secrets ($h = 85 / 128$)** on `HE-128` and past the `38%` wrap wall ($h = 20$) on `SALSA-256`.
+Following [PREREGISTRATION_PHASE1A_DENSE_1024.md](file:///home/crod569/antigravity/smoke_tests/PREREGISTRATION_PHASE1A_DENSE_1024.md), we pushed `HE-128` all the way to **non-sparse, full uniform dense secrets** ($h = 64 = \frac{1}{2}N$ binary; $h = 85 \approx \frac{2}{3}N$ ternary) and mapped the fine $h \in \{12, 14, 16, 18, 20\}$ cliff on `SALSA-256` with $B = 1024$ parallel basins per estimator ([run_phase1a_dense1024.py](file:///home/crod569/antigravity/smoke_tests/run_phase1a_dense1024.py)).
+
+### 3.1 `HE128_Dense` ($N = 128, q = 262{,}147$) — 100% Recovery of Full Uniform Dense Binary Secrets ($h = 64, 72$)
+| Secret / Error Suite | $h$ | True Wrap % | `Tukey_Oracle1` | `Tukey_64` | `Tukey_1024` | `Hetero_Drop_1` | `Mod_Drop_1` | `Mod_Drop_64` | `Mod_Drop_1024` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`HE128D_Bin_Gauss`** | **52** | 24.0% | 18.8% | 18.8% | 18.8% | 93.8% | 93.8% | **100.0%** | **`100.0%`** |
+| *(Full Uniform Binary!)* | **64** | 29.4% | 0.0% | 0.0% | **0.0%** | 25.0% | 43.8% | **100.0%** | **`100.0%`** |
+| *(Over-half Dense Binary)* | **72** | 32.2% | 0.0% | 0.0% | **0.0%** | 12.5% | 25.0% | **100.0%** | **`100.0%`** |
+| **`HE128D_Tern_Gauss`** | **48** | 21.8% | 31.2% | 31.2% | 31.2% | 93.8% | **100.0%** | **100.0%** | **`100.0%`** |
+| | **56** | 26.3% | 0.0% | 0.0% | **0.0%** | 37.5% | 50.0% | 75.0% | **`81.2%`** |
+| | **64** | 29.2% | 0.0% | 0.0% | **0.0%** | 6.2% | 6.2% | 18.8% | **`25.0%`** |
+| | **74** | 33.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | **`6.2%`** |
+| *(Full Uniform Ternary)* | **85** | 36.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| **`HE128D_Tern_TernErr`** | **48** | 20.7% | 56.2% | 56.2% | 56.2% | **100.0%** | **100.0%** | **100.0%** | **`100.0%`** |
+| *($s, e \in \{-1,0,1\}$)* | **56** | 25.1% | 0.0% | 0.0% | **0.0%** | 62.5% | **75.0%** | **75.0%** | **`75.0%`** |
+| | **64** | 29.0% | 0.0% | 0.0% | **0.0%** | 12.5% | **25.0%** | **25.0%** | **`25.0%`** |
+| | **74** | 31.7% | 0.0% | 0.0% | 0.0% | 6.2% | 6.2% | 6.2% | **`12.5%`** |
+| *(Full Uniform Ternary)* | **85** | 34.6% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+
+### 3.2 `SALSA256_Fine` ($N = 256, q = 2^{30}+3$, Independent Seed Bank `7000000+`) — Monotonic $B = 1 \to 64 \to 1024$ Scaling
+| Secret / Error Suite | $h$ | True Wrap % | `Tukey_Oracle1` | `Tukey_64` | `Tukey_1024` | `Mod_Drop_1` | `Mod_Drop_64` | `Mod_Drop_1024` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`SALSA256F_Bin_Gauss`** | **12** | 26.0% | 8.3% | 8.3% | **8.3%** | 33.3% | 66.7% | **`75.0%`** |
+| | **14** | 29.7% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | **`8.3%`** |
+| | **16–20** | 33.3%–38.7% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| **`SALSA256F_Tern_TernErr`** | **12** | 25.2% | 8.3% | 8.3% | **8.3%** | 33.3% | 58.3% | **`75.0%`** |
+| *($s, e \in \{-1,0,1\}$)* | **14–20** | 29.0%–38.4% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+
+- **Universal Breakdown Map Across All 1,020 Instances:**
+  - `NoMod` Tukey breaks down permanently at **`21%–25%` wraps** (`0.0%` above `26%` wraps even with `1,024` parallel basins).
+  - `Mod-Droplet` extends exact recovery to **`30%–33%` wraps**—achieving **`100.0%` vs. `0.0%` on non-sparse uniform binary secrets ($h = 64, 72$ at $N = 128$)**, **`75%–81%` vs. `0%` on dense ternary ($h = 56$)**, and **`75.0%` vs. `8.3%` ($9\times$)** at $N = 256, h = 12$.
+  - Above **`33%–36%` wraps**, continuous random basin hopping encounters an honest **exponential toroidal sheet-volume barrier** ($0.0\%$ at $h = 85 / 128$ ternary and $N = 256, h \ge 16$), pinpointing discrete lattice-guided sheet enumeration (hybrid Babai / branch-and-bound + `Mod-Droplet`) as the exact next theoretical frontier.
+

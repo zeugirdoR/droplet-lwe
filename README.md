@@ -65,25 +65,31 @@ Every parameter grid, seed formula, baseline, and Go/Kill falsifier was frozen *
 | **16** | 27.0% | 0.0% | **0.0%** | **0.0%** | **0.0%** | **75.0%** | **`95.8%`** |
 | **20** | 32.2% | 0.0% | **0.0%** | **0.0%** | **0.0%** | **4.2%** | **`29.2%`** |
 
-### 3.2 Scaled Phase 1A-II Across Binary, Ternary & Exact Ternary-Error LWE (`flatter` + `BKZ-20`, Matched 64-Start Budgets)
-| Suite & Secret/Error Distribution | $(N, q)$ | Transition $h$ (Wrap %) | `NoMod` Tukey (Oracle 1-Start) | `NoMod` Tukey (`64`-Start) | `Mod-Droplet` (1-Start) | `Mod-Droplet` (`64`-Start) | Gain vs. `NoMod_64` |
-|---|---|---|---:|---:|---:|---:|---:|
-| **`HE-128` Binary + Gauss** ($\{0,1\}^{128}, \sigma_e=2$) | $(128,\ 262{,}147)$ | $h = 44$ (`21.1%`) | 62.5% | 62.5% | **100.0%** | **`100.0%`** | **`+37.5 pp`** |
-| **`HE-128` Ternary + Gauss** ($\{-1,0,1\}^{128}, \sigma_e=2$) | $(128,\ 262{,}147)$ | $h = 44$ (`20.6%`) | 68.8% | 68.8% | **100.0%** | **`100.0%`** | **`+31.2 pp`** |
-| **`HE-128` Exact Ternary Secret & Error** ($s,e \in \{-1,0,1\}$) | $(128,\ 262{,}147)$ | $h = 44$ (`19.5%`) | 75.0% | 75.0% | **100.0%** | **`100.0%`** | **`+25.0 pp`** |
-| **`SALSA-256` Binary + Gauss** ($\{0,1\}^{256}, \sigma_e=2$) | $(256,\ 2^{30}+3)$ | $h = 12$ (`24.9%`) | 41.7% | 41.7% | **58.3%** | **`83.3%`** | **`+41.6 pp` ($2.0\times$)** |
-| **`SALSA-256` Exact Ternary Secret & Error** ($s,e \in \{-1,0,1\}$) | $(256,\ 2^{30}+3)$ | $h = 12$ (`25.8%`) | 41.7% | 41.7% | 33.3% | **`58.3%`** | **`+16.6 pp`** |
+### 3.2 Scaled Phase 1A-II & 1A-III Across Binary, Dense Binary & Exact Ternary-Error LWE (`flatter` + `BKZ-20`, Matched `64`- & `1,024`-Basin Funnels, 1,020 Instances)
+| Suite & Secret/Error Distribution | $(N, q)$ | Weight $h$ (Wrap %) | `NoMod` Tukey (Oracle 1-Start) | `NoMod` Tukey (`1,024`-Start) | `Mod-Droplet` (1-Start) | `Mod-Droplet` (`64`-Start) | `Mod-Droplet` (`1,024`-Start) | Gain vs. `NoMod_1024` |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| **`HE-128` Full Uniform Binary!** ($\{0,1\}^{128}, \sigma_e=2$) | $(128,\ 262{,}147)$ | $h = 64$ (`29.4%`) | 0.0% | **0.0%** | 43.8% | **100.0%** | **`100.0%`** | **`+100.0 pp`** |
+| **`HE-128` Over-Half Binary** ($\{0,1\}^{128}, \sigma_e=2$) | $(128,\ 262{,}147)$ | $h = 72$ (`32.2%`) | 0.0% | **0.0%** | 25.0% | **100.0%** | **`100.0%`** | **`+100.0 pp`** |
+| **`HE-128` Dense Ternary + Gauss** ($\{-1,0,1\}^{128}$) | $(128,\ 262{,}147)$ | $h = 56$ (`26.3%`) | 0.0% | **0.0%** | 50.0% | 75.0% | **`81.2%`** | **`+81.2 pp`** |
+| **`HE-128` Exact Ternary Secret & Error** ($s,e \in \{-1,0,1\}$) | $(128,\ 262{,}147)$ | $h = 56$ (`25.1%`) | 0.0% | **0.0%** | 75.0% | 75.0% | **`75.0%`** | **`+75.0 pp`** |
+| **`HE-128` High-Density Exact Ternary** ($s,e \in \{-1,0,1\}$) | $(128,\ 262{,}147)$ | $h = 64$ (`29.0%`) | 0.0% | **0.0%** | 25.0% | 25.0% | **`25.0%`** | **`+25.0 pp`** |
+| **`SALSA-256` Binary + Gauss** ($\{0,1\}^{256}, \sigma_e=2$) | $(256,\ 2^{30}+3)$ | $h = 12$ (`26.0%`) | 8.3% | **8.3%** | 33.3% | 66.7% | **`75.0%`** | **`+66.7 pp` ($9.0\times$)** |
+| **`SALSA-256` Exact Ternary Secret & Error** ($s,e \in \{-1,0,1\}$) | $(256,\ 2^{30}+3)$ | $h = 12$ (`25.2%`) | 8.3% | **8.3%** | 33.3% | 58.3% | **`75.0%`** | **`+66.7 pp` ($9.0\times$)** |
 
-*Hostile Multi-Start Insight at $N = 256$:* Giving homoscedastic `NoMod` Tukey 64 parallel basins across $c \in \{3.0, 4.685, 6.0\}$ yielded **`+0.0 pp` improvement** (`41.7% -> 41.7%`) because wrapped equations are still discarded; giving toroidal `Mod-Droplet` the identical 64-basin budget jumped recovery by **`+25.0 pp`** (`58.3% -> 83.3%` on Binary; `33.3% -> 58.3%` on Exact Ternary-Error).
+*Hostile Multi-Start & Breakdown Boundary Insights:*
+1. **Non-Sparse Uniform Binary Recovery:** At $(N = 128, q = 262{,}147)$, `Mod-Droplet` recovers **`100.0%` of full uniform dense binary secrets ($h = 64 / 128$ and $h = 72 / 128$, up to `32.2%` wraps)** where 1,024-start `NoMod` Tukey scores **`0.0%`**.
+2. **Monotonic Toroidal Scaling at $N = 256$:** Scaling $B = 1 \to 64 \to 1024$ via an $O(B M N)$ Fisher-preconditioned natural-gradient $\to$ Gauss–Newton funnel leaves homoscedastic `NoMod` Tukey completely flat (`8.3% -> 8.3% -> 8.3%`), while `Mod-Droplet` climbs **`33.3% -> 58.3% -> 75.0%`** on Exact Ternary-Error LWE and **`33.3% -> 66.7% -> 75.0%`** on Binary+Gaussian LWE (plus `8.3%` vs. `0.0%` at $h = 14$).
+3. **Honest Sheet-Volume Ceiling (`> 33–36%` Wraps):** Above `33%–36%` wraps ($h = 85 / 128$ uniform ternary and $N = 256, h \ge 16$), continuous $O(10^3)$-basin hopping hits an exponential toroidal sheet-multiplicity barrier (`0.0%`), isolating discrete lattice-guided sheet search as the next frontier.
 
 ---
 
 ## 4. Repository Structure & Reproducing All Experiments
 
-- [`PREREGISTRATION.md`](PREREGISTRATION.md), [`PREREGISTRATION_PHASE1A.md`](PREREGISTRATION_PHASE1A.md), [`PREREGISTRATION_PHASE1A_SALSA_HE.md`](PREREGISTRATION_PHASE1A_SALSA_HE.md) — Frozen protocols committed prior to each campaign.
+- [`PREREGISTRATION.md`](PREREGISTRATION.md), [`PREREGISTRATION_PHASE1A.md`](PREREGISTRATION_PHASE1A.md), [`PREREGISTRATION_PHASE1A_SALSA_HE.md`](PREREGISTRATION_PHASE1A_SALSA_HE.md), [`PREREGISTRATION_PHASE1A_DENSE_1024.md`](PREREGISTRATION_PHASE1A_DENSE_1024.md) — Frozen protocols committed prior to each campaign.
 - [`run_smoke_a.py`](run_smoke_a.py) & [`audit_smoke_a_ablation.py`](audit_smoke_a_ablation.py) — Fast $N = 64$ benchmark and 2×2 hostile ablation (~7s on 24 cores; uses [`smoke_a_lll.cpp`](smoke_a_lll.cpp) / [`smoke_a_lll.rs`](smoke_a_lll.rs)).
 - [`run_phase1a_lwe.py`](run_phase1a_lwe.py) — Phase 1A-I $(N = 128, q = 3329)$ Fisher–Minkowski security barrier verification.
-- [`run_phase1a_salsa_he.py`](run_phase1a_salsa_he.py) — Phase 1A-II scaled `HE-128` and `SALSA-256` binary & ternary-error benchmark (`flatter` + 80-bit `fplll` BKZ-20 + 64-basin batched PyTorch CPU/CUDA solvers).
+- [`run_phase1a_salsa_he.py`](run_phase1a_salsa_he.py) — Phase 1A-II scaled `HE-128` and `SALSA-256` binary & ternary-error benchmark.
+- [`run_phase1a_dense1024.py`](run_phase1a_dense1024.py) — Phase 1A-III $O(B M N)$ Fisher-preconditioned $1024 \to 18$ Gauss–Newton funnel up to full uniform dense binary ($h=64$) & ternary ($h=85$) secrets.
 - [`docs/phase1a_scaleup_scorecard.md`](docs/phase1a_scaleup_scorecard.md) — Detailed Phase-1A analysis and tables.
 
 ### Quickstart (Ubuntu / Pop!_OS Linux)
