@@ -1,0 +1,30 @@
+{
+  "elapsed_sec": 356.84926319122314,
+  "old_faithful_proper": {
+    "TOI_Droplet_h_clean": 7.866001626584823,
+    "TOI_Droplet_h_isolated": 7.836921341775287,
+    "TOI_Droplet_core_L1": 0.018349087618960824,
+    "TOI_QM_Born4_h_clean": 22.012463472706973,
+    "TOI_QM_Born4_h_isolated": 21.931084299712342,
+    "TOI_QM_Born4_core_L1": 0.017590477723621396,
+    "derangement_loops_h_1997": 14.911297426317402
+  },
+  "a3_proper_audit": {
+    "LCV_Gauss": {
+      "clean_ISE": 0.007033810605710169,
+      "scattered_outliers_ISE": 0.1144375448473677
+    },
+    "CV_MCMC_1997": {
+      "clean_ISE": 0.00703095983131935,
+      "scattered_outliers_ISE": 0.11994562419705321
+    },
+    "TOI_Droplet_Proper": {
+      "clean_ISE": 0.007008902478318597,
+      "scattered_outliers_ISE": 0.00858067348820946
+    },
+    "TOI_QM_Born4_Proper": {
+      "clean_ISE": 0.008625871553253398,
+      "scattered_outliers_ISE": 0.00912355268523303
+    }
+  }
+}
