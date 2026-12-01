@@ -490,10 +490,13 @@ def solve_phase2a_instance(eval_args):
 def run_suite_block(block_name, N, q, n_lats, draws_per_lat, omegas, suite_configs, bkz_beta, omp_lat, lat_workers, droplet_sampler_data):
     t0 = time.time()
     n_trials = n_lats * draws_per_lat
+    reducers = base.detect_reducers()
     print(f"\n[Phase 2A {block_name}] Preparing {n_lats} BKZ-{bkz_beta} lattices (N={N}, q={q})...", flush=True)
-    lat_tasks = [(N, q, l_idx, omegas, bkz_beta, 2304, omp_lat) for l_idx in range(n_lats)]
+    lat_tasks = [(N, q, l_idx, omegas, bkz_beta, 4, 2304, omp_lat, reducers) for l_idx in range(n_lats)]
+    lattices = {}
     with ProcessPoolExecutor(max_workers=lat_workers) as pool:
-        lattices = list(pool.map(base.prepare_lattice, lat_tasks))
+        for l_idx, ldata in pool.map(base.reduce_single_lattice_task, lat_tasks):
+            lattices[l_idx] = ldata
     print(f"[Phase 2A {block_name}] {n_lats} lattices ready in {time.time() - t0:.1f}s.", flush=True)
 
     solve_tasks = []
@@ -599,7 +602,7 @@ def main():
     ax1.plot(hs, [s_t[str(h)]["Mod_Droplet_Guided_1024"]["exact_pct"] for h in hs], "D-.", color="#2ca02c", lw=2.1, ms=6.2, label="Mod-Droplet Guided 1024 (Ternary $s,e$)")
     ax1.set_xlabel("Secret Hamming Weight $h$ ($N=256, q=2^{30}+3$)", fontsize=10.2)
     ax1.set_ylabel("Exact Secret Recovery (%)", fontsize=10.2)
-    ax1.set_title("(A) Pushing Past the $N=256$ Sparse Sheet Wall", fontsize=10.6)
+    ax1.set_title("(A) Structural BKZ-20 Sheet Wall at $N=256$ ($h \\geq 16$ Falsifier)", fontsize=10.3)
     ax1.set_ylim(-4, 106)
     ax1.grid(True, alpha=0.25)
     ax1.legend(fontsize=8.0, loc="upper right")
