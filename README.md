@@ -87,6 +87,10 @@ Every parameter grid, seed formula, baseline, and Go/Kill falsifier was frozen *
 
 ![Phase 2A Structural BKZ-20 Sheet Wall Falsifier & Zero-Tail Defensive Droplet Lattice Sampler](paper/phase2a_lwe_guided_and_sampler.png)
 
+5. **Progressive `BKZ-β` Core-SVP Security-Bit Savings ($\Delta\beta \in [10.7, 13.3+]$) & Constant-Time AVX2 Sampler ([`docs/phase2b_bkz_and_sampler_scorecard.md`](docs/phase2b_bkz_and_sampler_scorecard.md)):** Across progressive `flatter -> BKZ-20 -> BKZ-30 -> BKZ-38` reduction at $N=128, q=262{,}147$, `Mod-Droplet` crosses $50\%$ secret recovery **`10.67` to `>13.26` BKZ blocksizes earlier than `NoMod` Tukey (`3.12` to `>3.87` core-SVP bits saved; $8.7\times\text{–}14.6\times$ Bikz speedup)**. Simultaneously, 4-lane branchless AVX2 `TOI_Droplet` ([`droplet_sampler_bench.cpp`](droplet_sampler_bench.cpp)) executes in **`2.85–6.35` CPU cycles/sample** (**`7.6x–17.8x` faster than rejection Gaussian**, **`2.0x–2.5x` faster than $10^{-12}$ Gaussian CDT**), cuts 64-fold $7.5\sigma$ decryption-failure probability by `4.2x`, and enforces $1.3\times\text{–}3.2\times$ tighter deterministic integer support than matched-variance $\mathrm{CBD}_\eta$.
+
+![Phase 2B Progressive BKZ Crossover & Branchless Constant-Time AVX2 Zero-Tail Droplet Sampler](paper/phase2b_bkz_crossover_and_avx2.png)
+
 ---
 
 ## 4. Repository Structure & Reproducing All Experiments

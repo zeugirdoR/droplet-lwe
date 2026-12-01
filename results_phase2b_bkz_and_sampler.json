@@ -1,0 +1,233 @@
+{
+  "elapsed_total_sec": 1849.29,
+  "part2b_1a_he128_unif_ternary_crossover": {
+    "HE128_UnifTern_Gauss": {
+      "0": {
+        "median_a_over_q": 1.3608,
+        "wrap_pct": 65.5,
+        "NoMod_Tukey_1024_pct": 0.0,
+        "Hetero_Droplet_1024_pct": 0.0,
+        "Mod_Droplet_1024_pct": 0.0
+      },
+      "20": {
+        "median_a_over_q": 1.2346,
+        "wrap_pct": 62.2,
+        "NoMod_Tukey_1024_pct": 0.0,
+        "Hetero_Droplet_1024_pct": 0.0,
+        "Mod_Droplet_1024_pct": 0.0
+      },
+      "30": {
+        "median_a_over_q": 1.1159,
+        "wrap_pct": 58.1,
+        "NoMod_Tukey_1024_pct": 0.0,
+        "Hetero_Droplet_1024_pct": 0.0,
+        "Mod_Droplet_1024_pct": 0.0
+      },
+      "38": {
+        "median_a_over_q": 0.9802,
+        "wrap_pct": 51.9,
+        "NoMod_Tukey_1024_pct": 0.0,
+        "Hetero_Droplet_1024_pct": 0.0,
+        "Mod_Droplet_1024_pct": 0.0
+      },
+      "beta50_NoMod_Tukey": null,
+      "beta50_Mod_Droplet": null
+    },
+    "HE128_UnifTern_TernErr": {
+      "0": {
+        "median_a_over_q": 1.3608,
+        "wrap_pct": 64.9,
+        "NoMod_Tukey_1024_pct": 0.0,
+        "Hetero_Droplet_1024_pct": 0.0,
+        "Mod_Droplet_1024_pct": 0.0
+      },
+      "20": {
+        "median_a_over_q": 1.2346,
+        "wrap_pct": 61.7,
+        "NoMod_Tukey_1024_pct": 0.0,
+        "Hetero_Droplet_1024_pct": 0.0,
+        "Mod_Droplet_1024_pct": 0.0
+      },
+      "30": {
+        "median_a_over_q": 1.1159,
+        "wrap_pct": 57.6,
+        "NoMod_Tukey_1024_pct": 0.0,
+        "Hetero_Droplet_1024_pct": 0.0,
+        "Mod_Droplet_1024_pct": 0.0
+      },
+      "38": {
+        "median_a_over_q": 0.9802,
+        "wrap_pct": 51.7,
+        "NoMod_Tukey_1024_pct": 0.0,
+        "Hetero_Droplet_1024_pct": 0.0,
+        "Mod_Droplet_1024_pct": 0.0
+      },
+      "beta50_NoMod_Tukey": null,
+      "beta50_Mod_Droplet": null
+    }
+  },
+  "part2b_1b_salsa256_h16_mpfr_bkz": {
+    "0": {
+      "median_a_over_q": 2.0931,
+      "wrap_pct": 32.7,
+      "NoMod_Tukey_Guided_1024_pct": 0.0,
+      "Mod_Droplet_Guided_1024_pct": 0.0
+    },
+    "20": {
+      "median_a_over_q": 2.0931,
+      "wrap_pct": 32.7,
+      "NoMod_Tukey_Guided_1024_pct": 0.0,
+      "Mod_Droplet_Guided_1024_pct": 0.0
+    },
+    "28": {
+      "median_a_over_q": 2.0931,
+      "wrap_pct": 32.7,
+      "NoMod_Tukey_Guided_1024_pct": 0.0,
+      "Mod_Droplet_Guided_1024_pct": 0.0
+    },
+    "36": {
+      "median_a_over_q": 2.0931,
+      "wrap_pct": 32.7,
+      "NoMod_Tukey_Guided_1024_pct": 0.0,
+      "Mod_Droplet_Guided_1024_pct": 0.0
+    }
+  },
+  "part2b_2_avx2_sampler_benchmarks": [
+    {
+      "target_variance": 2.0,
+      "sigma_e": 1.4142,
+      "droplet_R": 3.71716,
+      "support_max_Droplet": 3,
+      "support_max_CBD": 4,
+      "support_max_GaussCDT_1e12": 10,
+      "KL_Droplet_nats": 0.018133,
+      "KL_CBD_nats": 0.0020088,
+      "Renyi_R2_Droplet_nats": 0.025033,
+      "Renyi_R2_CBD_nats": 0.0028053,
+      "cycles_per_sample": {
+        "Gauss_Rejection_VarTime": 50.66,
+        "Gauss_CDT_ConstTime": 6.9,
+        "CBD_ConstTime": 2.53,
+        "TOI_Droplet_AVX2_ConstTime": 2.85
+      },
+      "batch_jitter_std_cycles": {
+        "Gauss_Rejection_VarTime": 13.715,
+        "TOI_Droplet_AVX2_ConstTime": 0.088
+      },
+      "conv64_dfr_7p5sigma": {
+        "tau": 85,
+        "Gauss": 7.944e-14,
+        "CBD": 4.766e-14,
+        "TOI_Droplet": 2.033e-14
+      },
+      "conv64_dfr_at_droplet_wall": {
+        "tau_hard_wall": 193,
+        "Gauss": 0.0,
+        "CBD": 0.0,
+        "TOI_Droplet": 0.0
+      }
+    },
+    {
+      "target_variance": 4.0,
+      "sigma_e": 2.0,
+      "droplet_R": 5.30085,
+      "support_max_Droplet": 5,
+      "support_max_CBD": 8,
+      "support_max_GaussCDT_1e12": 14,
+      "KL_Droplet_nats": 0.020683,
+      "KL_CBD_nats": 0.00037848,
+      "Renyi_R2_Droplet_nats": 0.031775,
+      "Renyi_R2_CBD_nats": 0.00066275,
+      "cycles_per_sample": {
+        "Gauss_Rejection_VarTime": 48.77,
+        "Gauss_CDT_ConstTime": 8.0,
+        "CBD_ConstTime": 2.87,
+        "TOI_Droplet_AVX2_ConstTime": 3.99
+      },
+      "batch_jitter_std_cycles": {
+        "Gauss_Rejection_VarTime": 0.408,
+        "TOI_Droplet_AVX2_ConstTime": 0.068
+      },
+      "conv64_dfr_7p5sigma": {
+        "tau": 120,
+        "Gauss": 8.022e-14,
+        "CBD": 6.251e-14,
+        "TOI_Droplet": 1.889e-14
+      },
+      "conv64_dfr_at_droplet_wall": {
+        "tau_hard_wall": 321,
+        "Gauss": 0.0,
+        "CBD": 0.0,
+        "TOI_Droplet": 0.0
+      }
+    },
+    {
+      "target_variance": 10.0,
+      "sigma_e": 3.1623,
+      "droplet_R": 8.36914,
+      "support_max_Droplet": 8,
+      "support_max_CBD": 20,
+      "support_max_GaussCDT_1e12": 22,
+      "KL_Droplet_nats": 0.020574,
+      "KL_CBD_nats": 5.492e-05,
+      "Renyi_R2_Droplet_nats": 0.030558,
+      "Renyi_R2_CBD_nats": 0.00010448,
+      "cycles_per_sample": {
+        "Gauss_Rejection_VarTime": 49.56,
+        "Gauss_CDT_ConstTime": 10.66,
+        "CBD_ConstTime": 2.54,
+        "TOI_Droplet_AVX2_ConstTime": 5.35
+      },
+      "batch_jitter_std_cycles": {
+        "Gauss_Rejection_VarTime": 0.642,
+        "TOI_Droplet_AVX2_ConstTime": 0.14
+      },
+      "conv64_dfr_7p5sigma": {
+        "tau": 190,
+        "Gauss": 6.828e-14,
+        "CBD": 6.181e-14,
+        "TOI_Droplet": 1.601e-14
+      },
+      "conv64_dfr_at_droplet_wall": {
+        "tau_hard_wall": 513,
+        "Gauss": 0.0,
+        "CBD": 0.0,
+        "TOI_Droplet": 0.0
+      }
+    },
+    {
+      "target_variance": 16.0,
+      "sigma_e": 4.0,
+      "droplet_R": 10.58129,
+      "support_max_Droplet": 10,
+      "support_max_CBD": 32,
+      "support_max_GaussCDT_1e12": 28,
+      "KL_Droplet_nats": 0.020361,
+      "KL_CBD_nats": 2.1015e-05,
+      "Renyi_R2_Droplet_nats": 0.030151,
+      "Renyi_R2_CBD_nats": 4.0738e-05,
+      "cycles_per_sample": {
+        "Gauss_Rejection_VarTime": 48.58,
+        "Gauss_CDT_ConstTime": 15.75,
+        "CBD_ConstTime": 2.58,
+        "TOI_Droplet_AVX2_ConstTime": 6.35
+      },
+      "batch_jitter_std_cycles": {
+        "Gauss_Rejection_VarTime": 0.523,
+        "TOI_Droplet_AVX2_ConstTime": 0.173
+      },
+      "conv64_dfr_7p5sigma": {
+        "tau": 240,
+        "Gauss": 7.172e-14,
+        "CBD": 6.742e-14,
+        "TOI_Droplet": 1.701e-14
+      },
+      "conv64_dfr_at_droplet_wall": {
+        "tau_hard_wall": 641,
+        "Gauss": 0.0,
+        "CBD": 0.0,
+        "TOI_Droplet": 0.0
+      }
+    }
+  ]
+}
